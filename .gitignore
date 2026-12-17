@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# SAM
+.aws-sam/
+samconfig.local.toml
+# Node
+node_modules/
+dist/
+.vite/
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
