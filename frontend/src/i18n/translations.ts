@@ -26,6 +26,26 @@ export interface TranslationStrings {
   loopStep4Desc: string;
   mapScaffoldTitle: string;
   mapScaffoldDesc: string;
+  searchPlaceholder: string;
+  searchButton: string;
+  searchNoResults: string;
+  mapSourceAws: string;
+  mapSourceFallback: string;
+  dataSourceLive: string;
+  dataSourcePreview: string;
+  minTempLabel: string;
+  rawForecastLabel: string;
+  soilTempLabel: string;
+  hoursAtRiskLabel: string;
+  noRiskHours: string;
+  villageOffsetLabel: string;
+  calibratedHint: string;
+  adviceFrost: string;
+  adviceWatch: string;
+  adviceNone: string;
+  freshnessPrefix: string;
+  gridDistanceUnit: string;
+  allVillagesTitle: string;
   replayPlaceholderTitle: string;
   replayPlaceholderDesc: string;
   consolePlaceholderTitle: string;
@@ -68,7 +88,27 @@ export const translations: Record<Lang, TranslationStrings> = {
     loopStep4Title: '7:00 AM · गाँव का सुधार',
     loopStep4Desc: '"पाला दिखा?" के जवाब से गाँव का ऑफसेट ±0.5 °C में अपने-आप सुधरता है।',
     mapScaffoldTitle: 'गाँव मानचित्र और आज रात का जोखिम',
-    mapScaffoldDesc: 'हिसार जिले के गाँवों का लाइव पाला जोखिम और डेटा ताज़गी कार्ड यहाँ दिखेगा।',
+    mapScaffoldDesc: 'किसी भी गाँव के पिन पर टैप करें या नीचे नाम खोजें।',
+    searchPlaceholder: 'गाँव खोजें (जैसे Hisar, बरवाला, हांसी)...',
+    searchButton: 'खोजें',
+    searchNoResults: 'कोई मिलता गाँव नहीं मिला।',
+    mapSourceAws: 'Amazon Location मानचित्र',
+    mapSourceFallback: 'स्थानीय हिसार क्षेत्र दृश्य',
+    dataSourceLive: 'लाइव API डेटा',
+    dataSourcePreview: 'प्रीव्यू डेटा (API कनेक्शन के बाद लाइव होगा)',
+    minTempLabel: 'समायोजित न्यूनतम तापमान',
+    rawForecastLabel: 'ग्रिड पूर्वानुमान',
+    soilTempLabel: 'मिट्टी (0 cm)',
+    hoursAtRiskLabel: 'जोखिम के घंटे',
+    noRiskHours: 'कोई जोखिम घंटा नहीं',
+    villageOffsetLabel: 'गाँव सुधार ऑफसेट',
+    calibratedHint: 'सुबह 7 बजे के उत्तरों से समायोजित',
+    adviceFrost: 'रात 10 बजे से पहले हल्की सिंचाई करें।',
+    adviceWatch: 'खेत पर नज़र रखें, हो सके तो हल्की सिंचाई करें।',
+    adviceNone: 'आज रात सिंचाई की आवश्यकता नहीं है।',
+    freshnessPrefix: 'पूर्वानुमान जारी',
+    gridDistanceUnit: 'किमी दूर ग्रिड',
+    allVillagesTitle: 'सभी निगरानी वाले गाँव',
     replayPlaceholderTitle: 'जनवरी 2023 पाला रात रीप्ले',
     replayPlaceholderDesc: 'न्यायाधीशों और दर्शकों के लिए बिना लॉगिन घंटे-दर-घंटे रीप्ले प्लेयर।',
     consolePlaceholderTitle: 'केवीके स्वयंसेवक कंसोल',
@@ -110,7 +150,27 @@ export const translations: Record<Lang, TranslationStrings> = {
     loopStep4Title: '7:00 AM · Village calibration',
     loopStep4Desc: 'Morning ground-truth answers shift the village offset in 0.5 °C steps.',
     mapScaffoldTitle: 'Village map & tonight’s risk',
-    mapScaffoldDesc: 'Interactive Hisar farm map and per-village freshness cards load here.',
+    mapScaffoldDesc: 'Tap any village pin or search by name below.',
+    searchPlaceholder: 'Search village (e.g. Hisar, Barwala, Hansi)...',
+    searchButton: 'Search',
+    searchNoResults: 'No matching village found.',
+    mapSourceAws: 'Amazon Location Map',
+    mapSourceFallback: 'Local Hisar sector view',
+    dataSourceLive: 'Live API data',
+    dataSourcePreview: 'Preview data (switches to live once API URL is set)',
+    minTempLabel: 'Adjusted min temp',
+    rawForecastLabel: 'Grid forecast',
+    soilTempLabel: 'Soil (0 cm)',
+    hoursAtRiskLabel: 'Hours at risk',
+    noRiskHours: 'No risk hours',
+    villageOffsetLabel: 'Village offset',
+    calibratedHint: 'Calibrated from 7 AM farmer answers',
+    adviceFrost: 'Give light irrigation before 10 PM.',
+    adviceWatch: 'Watch the field; irrigate lightly if possible.',
+    adviceNone: 'No frost irrigation needed tonight.',
+    freshnessPrefix: 'Forecast issued',
+    gridDistanceUnit: 'km grid distance',
+    allVillagesTitle: 'All monitored villages',
     replayPlaceholderTitle: 'Jan 2023 Frost Night Replay',
     replayPlaceholderDesc: 'No-login hour-by-hour replay player for judges using as-issued forecasts.',
     consolePlaceholderTitle: 'KVK Volunteer Console',

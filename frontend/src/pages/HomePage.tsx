@@ -1,9 +1,37 @@
+import { useEffect, useState } from 'react';
 import { ArrowRight, BellRing, Clock, MapPin, RefreshCw, Volume2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { RiskCard } from '../components/RiskCard';
+import { VillageMap } from '../components/VillageMap';
+import { SEEDED_VILLAGES_FALLBACK } from '../data/villagesFallback';
 import { useLanguage } from '../i18n/useLanguage';
+import { fetchTonightVillages } from '../services/api';
+import type { VillageRisk } from '../types/domain';
 
 export function HomePage() {
   const { t } = useLanguage();
+  const [villages, setVillages] = useState<VillageRisk[]>(SEEDED_VILLAGES_FALLBACK);
+  const [dataSource, setDataSource] = useState<'live-api' | 'preview'>('preview');
+  const [selectedId, setSelectedId] = useState<string>(SEEDED_VILLAGES_FALLBACK[0].villageId);
+
+  useEffect(() => {
+    let active = true;
+    fetchTonightVillages().then((res) => {
+      if (!active) return;
+      setVillages(res.villages);
+      setDataSource(res.source);
+      if (res.villages.length > 0) {
+        setSelectedId((prev) =>
+          res.villages.some((v) => v.villageId === prev) ? prev : res.villages[0].villageId,
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedVillage = villages.find((v) => v.villageId === selectedId) ?? villages[0];
 
   const loopSteps = [
     { icon: Clock, title: t.loopStep1Title, desc: t.loopStep1Desc },
@@ -42,16 +70,50 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">{t.mapScaffoldTitle}</h2>
+            <p className="text-sm text-slate-600">{t.mapScaffoldDesc}</p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+            {dataSource === 'live-api' ? t.dataSourceLive : t.dataSourcePreview}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-7">
+            <VillageMap
+              villages={villages}
+              selectedId={selectedId}
+              onSelectVillage={setSelectedId}
+            />
+          </div>
+          <div className="lg:col-span-5">
+            {selectedVillage && <RiskCard village={selectedVillage} selected />}
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-slate-900">{t.allVillagesTitle}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {villages.map((village) => (
+            <RiskCard
+              key={village.villageId}
+              village={village}
+              selected={village.villageId === selectedId}
+              onSelect={setSelectedId}
+            />
+          ))}
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-amber-200 bg-watch-50 p-4 sm:p-5">
         <h2 className="text-sm font-bold uppercase tracking-wide text-watch-700">
           {t.hardPartTitle}
         </h2>
         <p className="mt-1 text-sm sm:text-base text-slate-800 leading-relaxed">{t.hardPartBody}</p>
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">{t.mapScaffoldTitle}</h2>
-        <p className="mt-1 text-sm text-slate-600">{t.mapScaffoldDesc}</p>
       </section>
 
       <section className="space-y-3">
