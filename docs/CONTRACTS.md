@@ -93,3 +93,17 @@ aws stepfunctions start-execution --state-machine-arn <StateMachineArn> \
   --input '{"farmerId":"demo-balwinder","date":"2026-12-18","replyTimeoutSeconds":120}'
 python scripts/resume.py --farmer demo-balwinder --date 2026-12-18 --answer cant
 ```
+
+## Schedules
+| Schedule | Time (Asia/Kolkata) | Target input | Night date used |
+|---|---|---|---|
+| `paala-<stage>-evening` | 17:30 daily | `{"kind": "evening"}` | today |
+| `paala-<stage>-morning` | 07:00 daily | `{"kind": "morning"}` | yesterday (the night just passed) |
+
+Both call `schedule.fanout.handler`, which starts one execution per active farmer (named `<farmerId>-<date>-evening`, so repeats never double up) or invokes `calibrate.morning.handler` (#11) per farmer.
+
+Schedules are **off in `dev`** (`ScheduleState=DISABLED`) and **on in `demo`**. Run by hand any time:
+```bash
+python scripts/run_now.py --kind evening --farmer demo-balwinder --timeout 120 --profile paala
+python scripts/run_now.py --kind morning --date 2026-12-18 --profile paala
+```

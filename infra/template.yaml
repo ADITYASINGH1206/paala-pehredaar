@@ -26,6 +26,11 @@ Parameters:
   TelegramWebhookSecretParam:
     Type: String
     Default: /paala/telegram/webhook-secret
+  ScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: Turn the 17:30 and 07:00 IST schedules on (field run, demo) or off (dev)
   ReplyTimeoutSeconds:
     Type: Number
     Default: 2700
@@ -298,6 +303,56 @@ Resources:
       Tags:
         project: paala-pehredaar
 
+  # ---------- Schedules (17:30 and 07:00 IST) ----------
+  MorningFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: calibrate.morning.handler
+      Description: 07:00 IST "frost seen?" check for one farmer
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  FanoutFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: schedule.fanout.handler
+      Description: Starts tonight's run (or this morning's check) for every active farmer
+      Timeout: 120
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref FrostNightStateMachine
+          MORNING_FUNCTION: !Ref MorningFunction
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt FrostNightStateMachine.Name }
+        - LambdaInvokePolicy: { FunctionName: !Ref MorningFunction }
+      Events:
+        Evening:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub paala-${Stage}-evening
+            Description: Frost-night run for every farmer at 17:30 IST
+            ScheduleExpression: cron(30 17 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            State: !Ref ScheduleState
+            Input: '{"kind": "evening"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+        Morning:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub paala-${Stage}-morning
+            Description: Frost-seen check for every farmer at 07:00 IST
+            ScheduleExpression: cron(0 7 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            State: !Ref ScheduleState
+            Input: '{"kind": "morning"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+
   # ---------- API ----------
   HttpApi:
     Type: AWS::Serverless::HttpApi
@@ -325,6 +380,8 @@ Resources:
             Method: GET
 
 Outputs:
+  FanoutFunctionName:
+    Value: !Ref FanoutFunction
   StateMachineArn:
     Value: !Ref FrostNightStateMachine
   FarmersTableName:
