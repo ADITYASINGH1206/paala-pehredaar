@@ -144,3 +144,13 @@ class TelegramClient:
         if text:
             payload["text"] = text
         return self._post_json("answerCallbackQuery", payload)
+
+    def download_file(self, file_id: str) -> bytes:
+        """Fetch a Telegram voice/media file by file_id via getFile."""
+        meta = self._post_json("getFile", {"file_id": file_id})
+        file_path = (meta.get("result") or {}).get("file_path")
+        if not file_path:
+            raise ValueError(f"Telegram getFile returned no file_path for {file_id}")
+        url = f"{TELEGRAM_API_BASE}/file/bot{self.bot_token}/{file_path}"
+        with urllib.request.urlopen(url, timeout=self.timeout) as resp:
+            return resp.read()
