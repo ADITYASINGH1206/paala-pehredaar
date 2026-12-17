@@ -255,8 +255,13 @@ Resources:
     Properties:
       Handler: escalate.app.handler
       Description: Alerts a neighbour or KVK volunteer when the farmer cannot irrigate
+      Environment:
+        Variables:
+          TELEGRAM_ENABLED: "true"
+          TELEGRAM_TOKEN_PARAM: !Ref TelegramTokenParam
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
         - SSMParameterReadPolicy: { ParameterName: paala/* }
 
   FinishFunction:
