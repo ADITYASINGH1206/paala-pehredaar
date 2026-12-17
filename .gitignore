@@ -20,3 +20,6 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Short-lived AWS session for deploys (docs/DEPLOY_ACCESS.md)
+.aws-session.env
