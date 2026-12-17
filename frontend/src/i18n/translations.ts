@@ -67,6 +67,24 @@ export interface TranslationStrings {
   };
   consolePlaceholderTitle: string;
   consolePlaceholderDesc: string;
+  consoleCognitoBadge: string;
+  consoleDemoBadge: string;
+  consoleSignInTitle: string;
+  consoleUsernameLabel: string;
+  consolePasswordLabel: string;
+  consoleNewPasswordLabel: string;
+  consoleSignInButton: string;
+  consoleFillDemoButton: string;
+  consoleConfirmNewPasswordButton: string;
+  consoleSignOutButton: string;
+  consoleAssignedVillage: string;
+  consoleCedarTitle: string;
+  consoleCedarDesc: string;
+  consoleCedarDenyButton: string;
+  consoleCedarDenyResult: string;
+  consoleEmptyEscalations: string;
+  consoleAckButton: string;
+  consoleAckedBadge: string;
   footerLimits: string;
   footerCredits: string;
   estimateTag: string;
@@ -148,6 +166,26 @@ export const translations: Record<Lang, TranslationStrings> = {
     },
     consolePlaceholderTitle: 'केवीके स्वयंसेवक कंसोल',
     consolePlaceholderDesc: 'Cognito साइन-इन और Cedar नीति द्वारा सीमित आज की रात की सहायता सूची।',
+    consoleCognitoBadge: 'Amazon Cognito User Pool सक्रिय',
+    consoleDemoBadge: 'डेमो प्रीव्यू साइन-इन (Cognito env सेट होने पर लाइव)',
+    consoleSignInTitle: 'स्वयंसेवक लॉगिन (उदा. kvk-hisar)',
+    consoleUsernameLabel: 'उपयोगकर्ता नाम (Username)',
+    consolePasswordLabel: 'पासवर्ड (Password)',
+    consoleNewPasswordLabel: 'नया पासवर्ड सेट करें',
+    consoleSignInButton: 'साइन इन करें',
+    consoleFillDemoButton: 'डेमो यूज़र kvk-hisar भरें',
+    consoleConfirmNewPasswordButton: 'नया पासवर्ड सहेजें',
+    consoleSignOutButton: 'साइन आउट',
+    consoleAssignedVillage: 'नियत गाँव (Cedar द्वारा सीमित)',
+    consoleCedarTitle: 'Cedar गोपनीयता नीति सक्रिय',
+    consoleCedarDesc:
+      'ALLOW: केवल आपके गाँव के आज रात के अलर्ट व स्वीकृति। DENY: किसान का इतिहास या सटीक GPS लोकेशन।',
+    consoleCedarDenyButton: 'किसान इतिहास मांगें (Cedar Deny जाँच)',
+    consoleCedarDenyResult:
+      'DENY (403) — Cedar नीति forbid ViewFarmerHistory & ViewExactLocation जब principal.role == "kvk"',
+    consoleEmptyEscalations: 'आपके गाँव में आज रात कोई लंबित सहायता अलर्ट नहीं है।',
+    consoleAckButton: 'सहायता स्वीकार करें (Acknowledge)',
+    consoleAckedBadge: 'स्वीकृत',
     footerLimits:
       'यह IMD की आधिकारिक सलाह नहीं है। हर संख्या मॉडल अनुमान (अनुमान / estimate) है।',
     footerCredits: 'मौसम डेटा: Open-Meteo.com (CC BY 4.0) · AWS ap-south-1 पर निर्मित',
@@ -228,6 +266,26 @@ export const translations: Record<Lang, TranslationStrings> = {
     },
     consolePlaceholderTitle: 'KVK Volunteer Console',
     consolePlaceholderDesc: 'Cognito sign-in and Cedar-scoped escalations for your assigned village.',
+    consoleCognitoBadge: 'Amazon Cognito User Pool active',
+    consoleDemoBadge: 'Demo preview sign-in (switches to Cognito when pool env vars are set)',
+    consoleSignInTitle: 'Volunteer Sign-In (e.g. kvk-hisar)',
+    consoleUsernameLabel: 'Username',
+    consolePasswordLabel: 'Password',
+    consoleNewPasswordLabel: 'Set new password',
+    consoleSignInButton: 'Sign in',
+    consoleFillDemoButton: 'Fill demo user kvk-hisar',
+    consoleConfirmNewPasswordButton: 'Save new password',
+    consoleSignOutButton: 'Sign out',
+    consoleAssignedVillage: 'Assigned village (Cedar-scoped)',
+    consoleCedarTitle: 'Cedar privacy policy enforced',
+    consoleCedarDesc:
+      'ALLOW: Tonight’s alerts & acknowledge for your village only. DENY: Farmer history & exact GPS.',
+    consoleCedarDenyButton: 'Request farmer history (Cedar Deny demo)',
+    consoleCedarDenyResult:
+      'DENY (403) — Cedar policy forbids ViewFarmerHistory & ViewExactLocation for principal.role == "kvk"',
+    consoleEmptyEscalations: 'No pending escalations for your village tonight.',
+    consoleAckButton: 'Acknowledge',
+    consoleAckedBadge: 'Acknowledged',
     footerLimits:
       'Not an official IMD advisory. Every forecast figure is a grid estimate (अनुमान).',
     footerCredits: 'Weather data by Open-Meteo.com (CC BY 4.0) · Built on AWS ap-south-1',

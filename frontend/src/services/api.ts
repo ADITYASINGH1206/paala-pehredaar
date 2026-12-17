@@ -1,7 +1,9 @@
 import { env, isApiConfigured, isLocationConfigured } from '../config/env';
+import { ESCALATIONS_FALLBACK } from '../data/escalationsFallback';
 import { DEFAULT_REPLAY_DATE, REPLAY_JAN_2023_FALLBACK } from '../data/replayFallback';
 import { SEEDED_VILLAGES_FALLBACK } from '../data/villagesFallback';
-import type { ReplayNight, VillageRisk } from '../types/domain';
+import type { EscalationItem, ReplayNight, VillageRisk } from '../types/domain';
+import type { VolunteerSession } from './auth';
 
 export interface VillagesResponse {
   villages: VillageRisk[];
@@ -152,5 +154,90 @@ export async function fetchReplayNight(date = DEFAULT_REPLAY_DATE): Promise<Repl
     return { replay: data, source: 'live-api' };
   } catch {
     return { replay: REPLAY_JAN_2023_FALLBACK, source: 'frozen-fixture' };
+  }
+}
+
+export interface EscalationsResponse {
+  escalations: EscalationItem[];
+  source: 'live-api' | 'preview';
+}
+
+export async function fetchVolunteerEscalations(
+  session: VolunteerSession,
+): Promise<EscalationsResponse> {
+  const localScoped = ESCALATIONS_FALLBACK.filter((e) => e.villageId === session.villageId);
+
+  if (!isApiConfigured) {
+    return { escalations: localScoped, source: 'preview' };
+  }
+
+  try {
+    const res = await fetch(`${env.apiUrl}/escalations`, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${session.token}`,
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = (await res.json()) as { escalations?: EscalationItem[] } | EscalationItem[];
+    const list = Array.isArray(data) ? data : data.escalations;
+    if (!Array.isArray(list)) {
+      return { escalations: localScoped, source: 'preview' };
+    }
+    return {
+      escalations: list.filter((e) => e.villageId === session.villageId),
+      source: 'live-api',
+    };
+  } catch {
+    return { escalations: localScoped, source: 'preview' };
+  }
+}
+
+export async function acknowledgeEscalation(
+  escalationId: string,
+  session: VolunteerSession,
+): Promise<{ acknowledged: boolean; acknowledgedAt: string; acknowledgedBy: string }> {
+  const nowIso = new Date().toISOString();
+  if (!isApiConfigured) {
+    return {
+      acknowledged: true,
+      acknowledgedAt: nowIso,
+      acknowledgedBy: session.username,
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `${env.apiUrl}/escalations/${encodeURIComponent(escalationId)}/acknowledge`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.token}`,
+        },
+        body: JSON.stringify({ villageId: session.villageId }),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const body = (await res.json()) as {
+      acknowledged?: boolean;
+      acknowledgedAt?: string;
+      acknowledgedBy?: string;
+    };
+    return {
+      acknowledged: body.acknowledged ?? true,
+      acknowledgedAt: body.acknowledgedAt ?? nowIso,
+      acknowledgedBy: body.acknowledgedBy ?? session.username,
+    };
+  } catch {
+    return {
+      acknowledged: true,
+      acknowledgedAt: nowIso,
+      acknowledgedBy: session.username,
+    };
   }
 }
