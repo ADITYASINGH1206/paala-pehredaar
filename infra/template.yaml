@@ -26,6 +26,15 @@ Parameters:
   TelegramWebhookSecretParam:
     Type: String
     Default: /paala/telegram/webhook-secret
+  ScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: Turn the 17:30 and 07:00 IST schedules on (field run, demo) or off (dev)
+  ReplyTimeoutSeconds:
+    Type: Number
+    Default: 2700
+    Description: How long the loop waits for the farmer before escalating (45 min; shorten for demos)
 
 Globals:
   Function:
@@ -45,6 +54,11 @@ Globals:
         POWERTOOLS_LOG_LEVEL: INFO
         DATA_BUCKET: !Ref DataBucket
         AUDIO_BUCKET: !Ref AudioBucket
+        FARMERS_TABLE: !Ref FarmersTable
+        VILLAGES_TABLE: !Ref VillagesTable
+        NIGHTS_TABLE: !Ref NightsTable
+        TOKENS_TABLE: !Ref TokensTable
+        REPLY_TIMEOUT_SECONDS: !Ref ReplyTimeoutSeconds
     Tags:
       project: paala-pehredaar
       stage: !Ref Stage
@@ -90,6 +104,268 @@ Resources:
       Tags:
         - { Key: project, Value: paala-pehredaar }
 
+  # ---------- Data (DynamoDB, on-demand) ----------
+  FarmersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-farmers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: farmerId, AttributeType: S }
+        - { AttributeName: telegramChatId, AttributeType: S }
+        - { AttributeName: villageId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: farmerId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byChat
+          KeySchema:
+            - { AttributeName: telegramChatId, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+        - IndexName: byVillage
+          KeySchema:
+            - { AttributeName: villageId, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  VillagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-villages
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: villageId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: villageId, KeyType: HASH }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  NightsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-nights
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: farmerId, AttributeType: S }
+        - { AttributeName: date, AttributeType: S }
+      KeySchema:
+        - { AttributeName: farmerId, KeyType: HASH }
+        - { AttributeName: date, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: byDate
+          KeySchema:
+            - { AttributeName: date, KeyType: HASH }
+            - { AttributeName: farmerId, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  TokensTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-tokens
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: tokenId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: tokenId, KeyType: HASH }
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  # ---------- Frost-night loop ----------
+  LoadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: night.app.load
+      Description: Loads the farmer and village for a night
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref VillagesTable }
+
+  FetchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: fetch.app.handler
+      Description: Night forecast for one farm point (Open-Meteo, S3 cache)
+      Timeout: 20
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref DataBucket }
+
+  RuleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: rule.app.handler
+      Description: Deterministic frost rule - code decides
+      Timeout: 10
+
+  WordFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: word.app.handler
+      Description: Words the decided risk in Hindi; Bedrock may only reword
+      Timeout: 20
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          GUARDRAIL_ID: !Ref GuardrailId
+          GUARDRAIL_VERSION: !Ref GuardrailVersion
+          BEDROCK_ENABLED: "true"
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:ApplyGuardrail
+              Resource: "*"
+
+  SpeakFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: speak.app.handler
+      Description: Polly Hindi voice note to S3
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: "*"
+
+  SendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: telegram.send.handler
+      Description: Sends the alert and stores the task token
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  EscalateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: escalate.app.handler
+      Description: Alerts a neighbour or KVK volunteer when the farmer cannot irrigate
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  FinishFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: night.app.finish
+      Description: Records the night and emits metrics
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+
+  FrostNightLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/vendedlogs/states/paala-${Stage}-frost-night
+      RetentionInDays: 14
+
+  FrostNightStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub paala-${Stage}-frost-night
+      Type: STANDARD
+      DefinitionUri: statemachine/frost_night.asl.json
+      DefinitionSubstitutions:
+        LoadFunctionArn: !GetAtt LoadFunction.Arn
+        FetchFunctionArn: !GetAtt FetchFunction.Arn
+        RuleFunctionArn: !GetAtt RuleFunction.Arn
+        WordFunctionArn: !GetAtt WordFunction.Arn
+        SpeakFunctionArn: !GetAtt SpeakFunction.Arn
+        SendFunctionArn: !GetAtt SendFunction.Arn
+        EscalateFunctionArn: !GetAtt EscalateFunction.Arn
+        FinishFunctionArn: !GetAtt FinishFunction.Arn
+      Tracing:
+        Enabled: true
+      Logging:
+        Level: ERROR
+        IncludeExecutionData: true
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt FrostNightLogs.Arn
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref LoadFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref FetchFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref RuleFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref WordFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SpeakFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SendFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref EscalateFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref FinishFunction }
+        - Statement:
+            - Effect: Allow
+              Action:
+                - logs:CreateLogDelivery
+                - logs:GetLogDelivery
+                - logs:UpdateLogDelivery
+                - logs:DeleteLogDelivery
+                - logs:ListLogDeliveries
+                - logs:PutResourcePolicy
+                - logs:DescribeResourcePolicies
+                - logs:DescribeLogGroups
+              Resource: "*"
+      Tags:
+        project: paala-pehredaar
+
+  # ---------- Schedules (17:30 and 07:00 IST) ----------
+  MorningFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: calibrate.morning.handler
+      Description: 07:00 IST "frost seen?" check for one farmer
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  FanoutFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: schedule.fanout.handler
+      Description: Starts tonight's run (or this morning's check) for every active farmer
+      Timeout: 120
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref FrostNightStateMachine
+          MORNING_FUNCTION: !Ref MorningFunction
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - StepFunctionsExecutionPolicy: { StateMachineName: !GetAtt FrostNightStateMachine.Name }
+        - LambdaInvokePolicy: { FunctionName: !Ref MorningFunction }
+      Events:
+        Evening:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub paala-${Stage}-evening
+            Description: Frost-night run for every farmer at 17:30 IST
+            ScheduleExpression: cron(30 17 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            State: !Ref ScheduleState
+            Input: '{"kind": "evening"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+        Morning:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub paala-${Stage}-morning
+            Description: Frost-seen check for every farmer at 07:00 IST
+            ScheduleExpression: cron(0 7 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            State: !Ref ScheduleState
+            Input: '{"kind": "morning"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+
   # ---------- API ----------
   HttpApi:
     Type: AWS::Serverless::HttpApi
@@ -116,7 +392,142 @@ Resources:
             Path: /health
             Method: GET
 
+  # ---------- Observability (CloudWatch Dashboard & Alarms) ----------
+  PaalaNightDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub paala-night-${Stage}
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Frost-Night Funnel (PaalaPehredaar)",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["PaalaPehredaar", "AlertsSent", "service", "paala-pehredaar"],
+                  [".", "RepliesReceived", ".", "."],
+                  [".", "Escalations", ".", "."],
+                  [".", "WordingFallbacks", ".", "."]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Step Functions Executions",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/States", "ExecutionsStarted", "StateMachineArn", "${FrostNightStateMachine}"],
+                  [".", "ExecutionsSucceeded", ".", "."],
+                  [".", "ExecutionsFailed", ".", "."]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Rule & Fan-out Lambda Errors",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Errors", "FunctionName", "${FanoutFunction}"],
+                  [".", "Errors", ".", "${RuleFunction}"],
+                  [".", "Errors", ".", "${WordFunction}"],
+                  [".", "Errors", ".", "${EscalateFunction}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Rule & Wording Duration (p95 ms)",
+                "region": "${AWS::Region}",
+                "stat": "p95",
+                "period": 300,
+                "metrics": [
+                  ["AWS/Lambda", "Duration", "FunctionName", "${RuleFunction}"],
+                  [".", "Duration", ".", "${WordFunction}"]
+                ]
+              }
+            }
+          ]
+        }
+
+  StateMachineFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub paala-${Stage}-sfn-failed
+      AlarmDescription: Alert if any frost-night Step Functions execution fails
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions:
+        - Name: StateMachineArn
+          Value: !Ref FrostNightStateMachine
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  EscalationSpikeAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub paala-${Stage}-escalation-spike
+      AlarmDescription: Alert if more than 5 escalations occur in an hour
+      Namespace: PaalaPehredaar
+      MetricName: Escalations
+      Dimensions:
+        - Name: service
+          Value: paala-pehredaar
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+
+  FanoutErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub paala-${Stage}-fanout-errors
+      AlarmDescription: Alert if the 17:30 or 07:00 fan-out Lambda errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FanoutFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
 Outputs:
+  FanoutFunctionName:
+    Value: !Ref FanoutFunction
+  StateMachineArn:
+    Value: !Ref FrostNightStateMachine
+  FarmersTableName:
+    Value: !Ref FarmersTable
+  VillagesTableName:
+    Value: !Ref VillagesTable
+  NightsTableName:
+    Value: !Ref NightsTable
+  TokensTableName:
+    Value: !Ref TokensTable
   ApiUrl:
     Description: Base URL of the HTTP API
     Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
@@ -124,3 +535,5 @@ Outputs:
     Value: !Ref DataBucket
   AudioBucketName:
     Value: !Ref AudioBucket
+  DashboardName:
+    Value: !Ref PaalaNightDashboard

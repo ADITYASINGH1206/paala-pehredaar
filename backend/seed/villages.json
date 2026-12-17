@@ -1,0 +1,8 @@
+[
+  {"villageId": "hisar", "name": "Hisar", "nameHi": "हिसार", "district": "Hisar", "lat": 29.15, "lon": 75.72, "offsetC": 0.0},
+  {"villageId": "hansi", "name": "Hansi", "nameHi": "हांसी", "district": "Hisar", "lat": 29.10, "lon": 75.97, "offsetC": 0.0},
+  {"villageId": "barwala", "name": "Barwala", "nameHi": "बरवाला", "district": "Hisar", "lat": 29.37, "lon": 75.90, "offsetC": 0.0},
+  {"villageId": "adampur", "name": "Adampur", "nameHi": "आदमपुर", "district": "Hisar", "lat": 29.27, "lon": 75.78, "offsetC": 0.0},
+  {"villageId": "agroha", "name": "Agroha", "nameHi": "अग्रोहा", "district": "Hisar", "lat": 29.33, "lon": 75.62, "offsetC": 0.0},
+  {"villageId": "uklana", "name": "Uklana", "nameHi": "उकलाना", "district": "Hisar", "lat": 29.52, "lon": 75.87, "offsetC": 0.0}
+]
