@@ -14,7 +14,8 @@ DATE = "2026-12-18"
 
 
 @pytest.fixture
-def seeded(store):
+def seeded(store, monkeypatch):
+    monkeypatch.setenv("DEMO_NIGHT", "cold")
     store.put_village({"villageId": "hisar", "name": "Hisar", "nameHi": "हिसार", "offsetC": -0.5})
     store.put_farmer(
         {
@@ -124,7 +125,7 @@ def test_finish_records_whole_night(seeded, lambda_context):
     row = seeded.get_night("balwinder", DATE)
     assert row["risk"] == "FROST" and row["reply"] == "timeout"
     assert row["escalated"] is True and row["escalatedTo"] == "gurpreet"
-    assert row["forecastIssuedAt"].startswith(DATE) and row["forecastSource"] == "placeholder"
+    assert row["forecastIssuedAt"].startswith(DATE) and row["forecastSource"] == "demo"
 
 
 def test_finish_records_failures(seeded, lambda_context):
