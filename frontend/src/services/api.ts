@@ -1,6 +1,7 @@
 import { env, isApiConfigured, isLocationConfigured } from '../config/env';
+import { DEFAULT_REPLAY_DATE, REPLAY_JAN_2023_FALLBACK } from '../data/replayFallback';
 import { SEEDED_VILLAGES_FALLBACK } from '../data/villagesFallback';
-import type { VillageRisk } from '../types/domain';
+import type { ReplayNight, VillageRisk } from '../types/domain';
 
 export interface VillagesResponse {
   villages: VillageRisk[];
@@ -124,5 +125,32 @@ export async function searchVillagePlaces(
     return awsResults.length > 0 ? awsResults : localMatches;
   } catch {
     return localMatches;
+  }
+}
+
+export interface ReplayResponse {
+  replay: ReplayNight;
+  source: 'live-api' | 'frozen-fixture';
+}
+
+export async function fetchReplayNight(date = DEFAULT_REPLAY_DATE): Promise<ReplayResponse> {
+  if (!isApiConfigured) {
+    return { replay: REPLAY_JAN_2023_FALLBACK, source: 'frozen-fixture' };
+  }
+
+  try {
+    const res = await fetch(`${env.apiUrl}/replay/${encodeURIComponent(date)}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = (await res.json()) as ReplayNight;
+    if (!data || !Array.isArray(data.events) || data.events.length === 0) {
+      return { replay: REPLAY_JAN_2023_FALLBACK, source: 'frozen-fixture' };
+    }
+    return { replay: data, source: 'live-api' };
+  } catch {
+    return { replay: REPLAY_JAN_2023_FALLBACK, source: 'frozen-fixture' };
   }
 }

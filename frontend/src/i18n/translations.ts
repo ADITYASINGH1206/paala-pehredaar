@@ -48,6 +48,23 @@ export interface TranslationStrings {
   allVillagesTitle: string;
   replayPlaceholderTitle: string;
   replayPlaceholderDesc: string;
+  replayHonestLabel: string;
+  replayNoLoginBadge: string;
+  replayPlay: string;
+  replayPause: string;
+  replayPrev: string;
+  replayNext: string;
+  replayReset: string;
+  replayTimelineTitle: string;
+  replayVillagesTitle: string;
+  replayStepKinds: {
+    decision: string;
+    message: string;
+    reply: string;
+    escalation: string;
+    morning_check: string;
+    calibration: string;
+  };
   consolePlaceholderTitle: string;
   consolePlaceholderDesc: string;
   footerLimits: string;
@@ -109,8 +126,26 @@ export const translations: Record<Lang, TranslationStrings> = {
     freshnessPrefix: 'पूर्वानुमान जारी',
     gridDistanceUnit: 'किमी दूर ग्रिड',
     allVillagesTitle: 'सभी निगरानी वाले गाँव',
-    replayPlaceholderTitle: 'जनवरी 2023 पाला रात रीप्ले',
-    replayPlaceholderDesc: 'न्यायाधीशों और दर्शकों के लिए बिना लॉगिन घंटे-दर-घंटे रीप्ले प्लेयर।',
+    replayPlaceholderTitle: 'जनवरी 2023 पाला रात रीप्ले (17:30 → 07:00 IST)',
+    replayPlaceholderDesc:
+      'यह वास्तविक 16–17 जनवरी 2023 की पाला रात का बिना-लॉगिन घंटा-दर-घंटा रीप्ले है।',
+    replayHonestLabel: 'रिकॉर्ड की गई रात, उस समय जारी पूर्वानुमान (recorded night, forecasts as issued then)',
+    replayNoLoginBadge: 'जज / डेमो पथ · बिना लॉगिन',
+    replayPlay: 'चलाएं (Play)',
+    replayPause: 'रोकें (Pause)',
+    replayPrev: 'पिछला चरण',
+    replayNext: 'अगला चरण',
+    replayReset: 'रीसेट',
+    replayTimelineTitle: '17:30 → 07:00 समयरेखा',
+    replayVillagesTitle: 'उस रात का गाँववार पूर्वानुमान',
+    replayStepKinds: {
+      decision: 'नियम निर्णय',
+      message: 'संदेश व वॉइस',
+      reply: 'किसान उत्तर',
+      escalation: 'सहायता अलर्ट',
+      morning_check: '07:00 जाँच',
+      calibration: 'ऑफसेट सुधार',
+    },
     consolePlaceholderTitle: 'केवीके स्वयंसेवक कंसोल',
     consolePlaceholderDesc: 'Cognito साइन-इन और Cedar नीति द्वारा सीमित आज की रात की सहायता सूची।',
     footerLimits:
@@ -171,8 +206,26 @@ export const translations: Record<Lang, TranslationStrings> = {
     freshnessPrefix: 'Forecast issued',
     gridDistanceUnit: 'km grid distance',
     allVillagesTitle: 'All monitored villages',
-    replayPlaceholderTitle: 'Jan 2023 Frost Night Replay',
-    replayPlaceholderDesc: 'No-login hour-by-hour replay player for judges using as-issued forecasts.',
+    replayPlaceholderTitle: 'Jan 2023 Frost Night Replay (17:30 → 07:00 IST)',
+    replayPlaceholderDesc:
+      'Play the real 16–17 Jan 2023 frost night hour by hour without signing in.',
+    replayHonestLabel: 'recorded night, forecasts as issued then',
+    replayNoLoginBadge: 'Judge path · No login required',
+    replayPlay: 'Play',
+    replayPause: 'Pause',
+    replayPrev: 'Prev',
+    replayNext: 'Next',
+    replayReset: 'Reset',
+    replayTimelineTitle: '17:30 → 07:00 Timeline',
+    replayVillagesTitle: 'As-issued village forecasts for that night',
+    replayStepKinds: {
+      decision: 'Rule decision',
+      message: 'Message & voice',
+      reply: 'Farmer reply',
+      escalation: 'Escalation',
+      morning_check: '07:00 check',
+      calibration: 'Calibration',
+    },
     consolePlaceholderTitle: 'KVK Volunteer Console',
     consolePlaceholderDesc: 'Cognito sign-in and Cedar-scoped escalations for your assigned village.',
     footerLimits:
