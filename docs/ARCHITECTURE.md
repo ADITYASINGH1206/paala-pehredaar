@@ -61,7 +61,7 @@ flowchart LR
 | `Farmers` | `farmerId` | — | name, telegramChatId, lang, lat, lon (rounded 0.01°), villageId, crops, neighbourId, consentEscalation |
 | `Villages` | `villageId` | — | name, district, lat, lon, offsetC, nObservations, lastUpdated |
 | `Nights` | `farmerId` | `date` | forecastIssuedAt, gridDistanceKm, minTempC, dewPointC, cloud, wind, soilTempC, risk, reason, messageText, audioKey, reply, replyAt, escalated, escalatedTo, frostSeen |
-| `Tokens` | `token` | — | farmerId, date, executionArn, expiresAt (TTL) |
+| `Tokens` | `tokenId` (short, fits Telegram callback_data) | — | taskToken, farmerId, date, kind, used, expiresAt (TTL) |
 
 ## Frost rule (first draft — tune on Thu)
 

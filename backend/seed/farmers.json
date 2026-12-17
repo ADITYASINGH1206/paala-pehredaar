@@ -1,0 +1,46 @@
+[
+  {
+    "farmerId": "demo-balwinder",
+    "name": "Balwinder (demo)",
+    "lang": "hi",
+    "villageId": "hisar",
+    "lat": 29.16,
+    "lon": 75.73,
+    "crops": ["potato", "mustard"],
+    "acres": 4,
+    "neighbourId": "demo-gurpreet",
+    "consentEscalation": true,
+    "telegramChatId": "demo-chat-balwinder",
+    "demo": true,
+    "active": true
+  },
+  {
+    "farmerId": "demo-gurpreet",
+    "name": "Gurpreet (demo neighbour)",
+    "lang": "hi",
+    "villageId": "hisar",
+    "lat": 29.17,
+    "lon": 75.72,
+    "crops": ["mustard"],
+    "acres": 6,
+    "neighbourId": "demo-balwinder",
+    "consentEscalation": true,
+    "telegramChatId": "demo-chat-gurpreet",
+    "demo": true,
+    "active": true
+  },
+  {
+    "farmerId": "demo-sunita",
+    "name": "Sunita (demo)",
+    "lang": "hi",
+    "villageId": "barwala",
+    "lat": 29.36,
+    "lon": 75.91,
+    "crops": ["potato"],
+    "acres": 2,
+    "consentEscalation": false,
+    "telegramChatId": "demo-chat-sunita",
+    "demo": true,
+    "active": true
+  }
+]

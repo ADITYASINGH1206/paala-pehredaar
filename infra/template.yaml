@@ -45,6 +45,10 @@ Globals:
         POWERTOOLS_LOG_LEVEL: INFO
         DATA_BUCKET: !Ref DataBucket
         AUDIO_BUCKET: !Ref AudioBucket
+        FARMERS_TABLE: !Ref FarmersTable
+        VILLAGES_TABLE: !Ref VillagesTable
+        NIGHTS_TABLE: !Ref NightsTable
+        TOKENS_TABLE: !Ref TokensTable
     Tags:
       project: paala-pehredaar
       stage: !Ref Stage
@@ -90,6 +94,80 @@ Resources:
       Tags:
         - { Key: project, Value: paala-pehredaar }
 
+  # ---------- Data (DynamoDB, on-demand) ----------
+  FarmersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-farmers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: farmerId, AttributeType: S }
+        - { AttributeName: telegramChatId, AttributeType: S }
+        - { AttributeName: villageId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: farmerId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byChat
+          KeySchema:
+            - { AttributeName: telegramChatId, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+        - IndexName: byVillage
+          KeySchema:
+            - { AttributeName: villageId, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  VillagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-villages
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: villageId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: villageId, KeyType: HASH }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  NightsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-nights
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: farmerId, AttributeType: S }
+        - { AttributeName: date, AttributeType: S }
+      KeySchema:
+        - { AttributeName: farmerId, KeyType: HASH }
+        - { AttributeName: date, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: byDate
+          KeySchema:
+            - { AttributeName: date, KeyType: HASH }
+            - { AttributeName: farmerId, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  TokensTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub paala-${Stage}-tokens
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: tokenId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: tokenId, KeyType: HASH }
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
   # ---------- API ----------
   HttpApi:
     Type: AWS::Serverless::HttpApi
@@ -117,6 +195,14 @@ Resources:
             Method: GET
 
 Outputs:
+  FarmersTableName:
+    Value: !Ref FarmersTable
+  VillagesTableName:
+    Value: !Ref VillagesTable
+  NightsTableName:
+    Value: !Ref NightsTable
+  TokensTableName:
+    Value: !Ref TokensTable
   ApiUrl:
     Description: Base URL of the HTTP API
     Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
