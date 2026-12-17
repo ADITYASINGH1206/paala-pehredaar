@@ -1,0 +1,30 @@
+entity Actor = {
+    role: String,
+    villageId: String,
+};
+
+entity FarmerData = {
+    villageId: String,
+    assignedNeighbour?: Actor,
+    consentEscalation: Bool,
+};
+
+action ViewTonightsAlert appliesTo {
+    principal: [Actor],
+    resource: [FarmerData],
+};
+
+action AcknowledgeEscalation appliesTo {
+    principal: [Actor],
+    resource: [FarmerData],
+};
+
+action ViewFarmerHistory appliesTo {
+    principal: [Actor],
+    resource: [FarmerData],
+};
+
+action ViewExactLocation appliesTo {
+    principal: [Actor],
+    resource: [FarmerData],
+};
