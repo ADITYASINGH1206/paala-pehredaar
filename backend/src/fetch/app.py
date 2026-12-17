@@ -260,9 +260,7 @@ def fetch_forecast(
             stale_cache = cached
 
     try:
-        raw_live = fetch_open_meteo(
-            farm_lat, farm_lon, date_str, http_get=http_get, sleep=sleep
-        )
+        raw_live = fetch_open_meteo(farm_lat, farm_lon, date_str, http_get=http_get, sleep=sleep)
         issued_at = now_utc.astimezone(IST).isoformat(timespec="seconds")
         parsed = extract_night_forecast(
             raw_live,

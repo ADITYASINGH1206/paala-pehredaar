@@ -223,9 +223,7 @@ def test_retries_transient_http_errors_and_fails_fast_on_400():
             raise urllib.error.HTTPError(url, 503, "Service Unavailable", {}, io.BytesIO(b""))
         return raw
 
-    out = fetch.fetch_open_meteo(
-        29.16, 75.73, DATE, http_get=flaky_get, sleep=sleeps.append
-    )
+    out = fetch.fetch_open_meteo(29.16, 75.73, DATE, http_get=flaky_get, sleep=sleeps.append)
     assert out["latitude"] == 29.13884
     assert attempts == 3
     assert sleeps == [0.5, 1.0]

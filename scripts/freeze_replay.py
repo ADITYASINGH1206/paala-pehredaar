@@ -1,7 +1,7 @@
 """Fetch, evaluate, and freeze a Jan 2023 Haryana frost night replay to S3 (issue #16).
 
-    python scripts/freeze_replay.py --date 2023-01-16 --profile paala
-    python scripts/freeze_replay.py --date 2023-01-16 --write-local --no-s3
+python scripts/freeze_replay.py --date 2023-01-16 --profile paala
+python scripts/freeze_replay.py --date 2023-01-16 --write-local --no-s3
 """
 
 from __future__ import annotations

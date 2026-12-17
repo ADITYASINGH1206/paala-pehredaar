@@ -66,13 +66,9 @@ def _build_reason(
     if risk == "FROST":
         triggers: list[str] = []
         if air_frost:
-            triggers.append(
-                f"{temp_detail} <= {FROST_TEMP_C} C, {sky_detail}, {wind_detail}"
-            )
+            triggers.append(f"{temp_detail} <= {FROST_TEMP_C} C, {sky_detail}, {wind_detail}")
         if ground_frost:
-            ground_part = (
-                f"ground cold (soil min {soil_min} C <= {GROUND_COLD_C} C), {sky_detail}"
-            )
+            ground_part = f"ground cold (soil min {soil_min} C <= {GROUND_COLD_C} C), {sky_detail}"
             if not air_frost:
                 ground_part += f"; {temp_detail}, {wind_detail}"
             triggers.append(ground_part)
@@ -141,9 +137,7 @@ def decide(forecast: dict[str, Any], offset_c: float = 0.0) -> dict[str, Any]:
     else:
         risk = "NONE"
 
-    hours_at_risk = (
-        [] if risk == "NONE" else _find_hours_at_risk(hourly, offset, clear_sky)
-    )
+    hours_at_risk = [] if risk == "NONE" else _find_hours_at_risk(hourly, offset, clear_sky)
 
     facts = {
         "minTempC": min_temp,

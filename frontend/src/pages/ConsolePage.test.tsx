@@ -7,6 +7,7 @@ import { ConsolePage } from './ConsolePage';
 describe('ConsolePage (#20)', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('paala_lang', 'hi');
     window.sessionStorage.clear();
   });
 

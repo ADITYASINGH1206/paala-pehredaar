@@ -1,14 +1,28 @@
 import type { Config } from 'tailwindcss';
 
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
         sans: ['Mukta', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        display: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
         soil: '#FAF8F4',
+        night: {
+          700: '#1E2A4D',
+          800: '#141D3A',
+          900: '#0C1430',
+          950: '#060A1C',
+        },
+        ice: {
+          200: '#C7EBFF',
+          300: '#9BDCFF',
+          400: '#6CC7F5',
+        },
+        moon: '#F6E7B8',
         guard: {
           50: '#F0FDF4',
           100: '#DCFCE7',
@@ -28,6 +42,31 @@ export default {
           600: '#D97706',
           700: '#B45309',
         },
+      },
+      keyframes: {
+        twinkle: { '0%,100%': { opacity: '0.25' }, '50%': { opacity: '1' } },
+        drift: {
+          '0%': { transform: 'translateY(-10vh) rotate(0deg)', opacity: '0' },
+          '10%': { opacity: '0.9' },
+          '100%': { transform: 'translateY(110vh) rotate(360deg)', opacity: '0' },
+        },
+        floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+        wave: { '0%,100%': { transform: 'scaleY(0.35)' }, '50%': { transform: 'scaleY(1)' } },
+        rise: { from: { opacity: '0', transform: 'translateY(14px)' }, to: { opacity: '1', transform: 'none' } },
+        pulseRing: {
+          '0%': { boxShadow: '0 0 0 0 rgba(108,199,245,0.55)' },
+          '100%': { boxShadow: '0 0 0 14px rgba(108,199,245,0)' },
+        },
+        dash: { to: { strokeDashoffset: '-24' } },
+      },
+      animation: {
+        twinkle: 'twinkle 3s ease-in-out infinite',
+        drift: 'drift linear infinite',
+        floaty: 'floaty 6s ease-in-out infinite',
+        wave: 'wave 1s ease-in-out infinite',
+        rise: 'rise 0.6s ease-out both',
+        pulseRing: 'pulseRing 1.8s ease-out infinite',
+        dash: 'dash 1.2s linear infinite',
       },
     },
   },

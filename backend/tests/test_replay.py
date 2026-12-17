@@ -11,9 +11,7 @@ from moto import mock_aws
 from replay import app as replay_app
 from replay.builder import DEFAULT_REPLAY_DATE, build_replay_night, load_seeded_villages, replay_key
 
-FROZEN_PATH = (
-    Path(__file__).resolve().parents[1] / "src" / "replay" / "frozen" / "2023-01-16.json"
-)
+FROZEN_PATH = Path(__file__).resolve().parents[1] / "src" / "replay" / "frozen" / "2023-01-16.json"
 
 
 def _historical_fixture(min_temp: float = 1.8, soil_min: float = -2.0) -> dict:
@@ -77,9 +75,7 @@ def test_get_replay_endpoint_prefers_s3_then_falls_back_to_bundled(lambda_contex
         monkeypatch.setenv("DATA_BUCKET", "data-bucket")
 
         # Bundled fallback works before S3 upload
-        resp = replay_app.handler(
-            {"pathParameters": {"date": "2023-01-16"}}, lambda_context, s3=s3
-        )
+        resp = replay_app.handler({"pathParameters": {"date": "2023-01-16"}}, lambda_context, s3=s3)
         assert resp["statusCode"] == 200
         assert json.loads(resp["body"])["date"] == "2023-01-16"
 

@@ -1,74 +1,64 @@
-import { Globe, History, MapPin, ShieldCheck, Sprout } from 'lucide-react';
+import { Cloud, History, MapPin, ShieldCheck, Smartphone } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useLanguage } from '../i18n/useLanguage';
+import { useTr } from '../i18n/useTr';
+import { BrandLink } from './Brand';
+import { LanguageToggle, ThemeToggle } from './Toggles';
 
 export function Layout() {
-  const { lang, toggleLang, t } = useLanguage();
+  const { t } = useLanguage();
+  const tr = useTr();
+
+  const links = [
+    { to: '/app', end: true, icon: MapPin, label: t.navTonight },
+    { to: '/app/farmer', icon: Smartphone, label: tr("Farmer's phone", 'किसान का फ़ोन') },
+    { to: '/app/replay', icon: History, label: t.navReplay },
+    { to: '/app/console', icon: ShieldCheck, label: t.navConsole },
+    { to: '/app/aws', icon: Cloud, label: tr('On AWS', 'AWS पर') },
+  ];
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     [
       'min-h-[44px] px-3 sm:px-4 rounded-xl inline-flex items-center justify-center gap-2 text-sm sm:text-base font-semibold transition-colors whitespace-nowrap',
       isActive
-        ? 'bg-guard-900 text-white shadow-sm'
-        : 'text-slate-700 hover:bg-guard-50 hover:text-guard-900',
+        ? 'bg-slate-900 text-white shadow-sm dark:bg-ice-400 dark:text-night-950'
+        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white',
     ].join(' ');
 
   return (
-    <div className="min-h-screen flex flex-col bg-soil text-slate-900">
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <NavLink
-            to="/"
-            className="min-h-[44px] inline-flex items-center gap-2.5 text-guard-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-guard-700 rounded-lg pr-2"
-          >
-            <span className="h-10 w-10 rounded-xl bg-guard-900 text-white inline-flex items-center justify-center shrink-0">
-              <Sprout className="w-5 h-5" aria-hidden="true" />
-            </span>
-            <div className="leading-tight">
-              <span className="block text-lg font-bold tracking-tight">{t.appName}</span>
-              <span className="hidden sm:block text-xs text-slate-600">{t.tagline}</span>
-            </div>
-          </NavLink>
-
-          <button
-            type="button"
-            onClick={toggleLang}
-            aria-label={t.toggleLangLabel}
-            data-testid="lang-toggle"
-            className="min-h-[44px] min-w-[44px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 font-semibold text-sm inline-flex items-center gap-2 transition-colors shrink-0"
-          >
-            <Globe className="w-4 h-4 text-guard-800" aria-hidden="true" />
-            <span>{t.toggleLangButton}</span>
-            <span className="sr-only">({lang})</span>
-          </button>
+    <div className="min-h-screen flex flex-col bg-soil text-slate-900 dark:bg-night-950 dark:text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] opacity-0 dark:opacity-100 transition-opacity bg-[radial-gradient(900px_380px_at_85%_-10%,rgba(108,199,245,0.16),transparent_60%),radial-gradient(700px_320px_at_0%_0%,rgba(99,102,241,0.14),transparent_60%)]"
+      />
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-night-950/75 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
+        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+          <BrandLink />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle />
+          </div>
         </div>
-
         <nav
           aria-label="Primary"
-          className="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto"
+          className="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto"
         >
-          <NavLink to="/" end className={navLinkClass}>
-            <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.navTonight}</span>
-          </NavLink>
-          <NavLink to="/replay" className={navLinkClass}>
-            <History className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.navReplay}</span>
-          </NavLink>
-          <NavLink to="/console" className={navLinkClass}>
-            <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t.navConsole}</span>
-          </NavLink>
+          {links.map(({ to, end, icon: Icon, label }) => (
+            <NavLink key={to} to={to} end={end} className={navLinkClass}>
+              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7">
+      <main className="relative flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7">
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white/80 mt-8">
-        <div className="max-w-5xl mx-auto px-4 py-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
-          <p className="font-medium text-slate-700">{t.footerLimits}</p>
+      <footer className="relative border-t border-slate-200 dark:border-white/10 bg-white/70 dark:bg-night-950/80 mt-8">
+        <div className="max-w-6xl mx-auto px-4 py-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
+          <p className="font-medium text-slate-700 dark:text-slate-300">{t.footerLimits}</p>
           <p>{t.footerCredits}</p>
         </div>
       </footer>

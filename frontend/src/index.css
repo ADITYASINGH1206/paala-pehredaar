@@ -11,10 +11,46 @@
     background-color: #faf8f4;
     color: #0f172a;
   }
+
+  html.dark body {
+    background-color: #060a1c;
+    color: #f1f5f9;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
 }
 
 @layer components {
   .touch-target {
     @apply min-h-[44px] min-w-[44px] inline-flex items-center justify-center;
+  }
+
+  .glass {
+    @apply bg-white/80 border border-slate-200 backdrop-blur-md dark:bg-white/[0.04] dark:border-white/10;
+  }
+
+  .night-sky {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(108, 199, 245, 0.18), transparent 60%),
+      radial-gradient(900px 500px at 0% 10%, rgba(99, 102, 241, 0.18), transparent 60%),
+      linear-gradient(180deg, #060a1c 0%, #0c1430 55%, #141d3a 100%);
+  }
+
+  .day-sky {
+    background:
+      radial-gradient(1000px 500px at 80% -10%, rgba(251, 191, 36, 0.18), transparent 60%),
+      linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 50%, #faf8f4 100%);
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-sky-700 via-indigo-700 to-sky-800 dark:from-ice-200 dark:via-white dark:to-moon;
   }
 }

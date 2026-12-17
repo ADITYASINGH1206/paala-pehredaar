@@ -9,9 +9,9 @@ export interface VillageRisk {
   lon: number;
   offsetC: number;
   risk: RiskLevel;
-  minTempC: number;
-  adjMinTempC: number;
-  soilMinC: number;
+  minTempC: number | null;
+  adjMinTempC: number | null;
+  soilMinC: number | null;
   cloudMeanPct: number;
   windMeanMs: number;
   hoursAtRisk: string[];
@@ -19,6 +19,8 @@ export interface VillageRisk {
   gridDistanceKm: number;
   reason: string;
   lastUpdated?: string;
+  /** false when the 17:30 run has not produced a forecast for this village yet */
+  hasForecast?: boolean;
 }
 
 export interface ReplayStepEvent {

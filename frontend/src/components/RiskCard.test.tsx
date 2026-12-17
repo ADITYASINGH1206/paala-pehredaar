@@ -1,8 +1,12 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { SEEDED_VILLAGES_FALLBACK } from '../data/villagesFallback';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { RiskCard } from './RiskCard';
+
+beforeEach(() => {
+  window.localStorage.setItem('paala_lang', 'hi');
+});
 
 describe('RiskCard (#18)', () => {
   it('shows risk tier, temps, hours at risk, offset, and freshness line on every card', () => {
@@ -19,7 +23,7 @@ describe('RiskCard (#18)', () => {
     for (const v of SEEDED_VILLAGES_FALLBACK) {
       const card = screen.getByTestId(`risk-card-${v.villageId}`);
       expect(card).toHaveTextContent(v.risk);
-      expect(card).toHaveTextContent(`${v.adjMinTempC.toFixed(1)}°C`);
+      expect(card).toHaveTextContent(`${v.adjMinTempC!.toFixed(1)}°C`);
 
       const freshness = screen.getByTestId(`freshness-${v.villageId}`);
       expect(freshness).toHaveTextContent('14:00 IST');

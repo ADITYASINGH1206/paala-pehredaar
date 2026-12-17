@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LanguageProvider } from '../i18n/LanguageContext';
-import { HomePage } from './HomePage';
+import { TonightPage } from './TonightPage';
 
-describe('HomePage farm map & search (#18)', () => {
+describe('TonightPage farm map & search (#18)', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('paala_lang', 'hi');
   });
 
   it('allows searching for a village and selecting it', async () => {
@@ -15,7 +16,7 @@ describe('HomePage farm map & search (#18)', () => {
     render(
       <LanguageProvider>
         <MemoryRouter>
-          <HomePage />
+          <TonightPage />
         </MemoryRouter>
       </LanguageProvider>,
     );
@@ -36,7 +37,7 @@ describe('HomePage farm map & search (#18)', () => {
     render(
       <LanguageProvider>
         <MemoryRouter>
-          <HomePage />
+          <TonightPage />
         </MemoryRouter>
       </LanguageProvider>,
     );

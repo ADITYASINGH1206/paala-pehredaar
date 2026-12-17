@@ -47,11 +47,13 @@ flowchart LR
 | Cedar (AWS open source) | What a neighbour or volunteer may see | Escalation would leak data |
 | DynamoDB | Farmers, villages, nights, task tokens | No memory or calibration |
 | S3 | Forecast cache, voice notes | No cache or audio |
+| Amazon Cognito | KVK volunteer sign-in; JWT authorizer on `/escalations` | No safe volunteer access |
+| Amazon Location | Village map, search, read-only browser key | Farmers type coordinates |
 | API Gateway (HTTP API) | Telegram webhook and read API | No way in |
 | CloudWatch, X-Ray, Powertools | Dashboard, alarms, traces, metrics | No proof it runs |
 | AWS SAM CLI | All infrastructure in `infra/template.yaml` | Manual deploys |
 
-Planned and tracked as issues (not claimed until built): Cognito volunteer console, Amazon Location map, Amplify Hosting, AWS Budgets alarm. See [docs/ISSUES.md](docs/ISSUES.md).
+Also in the template: Amazon Cognito (KVK volunteer sign-in, JWT authorizer on the API), Amazon Location (map, village search, browser key). Amplify Hosting and AWS Budgets are set up in the console ([docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md)).
 
 Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](docs/COST.md), estimated from published ap-south-1 rates).
 
@@ -59,14 +61,14 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 
 | Part | Status |
 |---|---|
-| SAM stack, DynamoDB, seed data, CI | Built (PRs #21, #22) |
-| Frost-night state machine, scheduling | Built (PRs #23, #24) |
-| Bedrock wording with Guardrail and fallback | Built (PR #25) |
-| Cedar escalation policies | Built (PR #26) |
-| Dashboard, alarms, cost doc | Built (PR #27) |
-| Forecast, rule, calibration, Telegram, voice, replay | In progress, see issues #9 to #16 |
-| Web app and volunteer console | In progress, see issues #17 to #20 |
-| Live URL, demo video, field run | Added at submission |
+| SAM stack, DynamoDB, seed data, CI | Built |
+| Frost-night state machine, 17:30 / 07:00 schedules | Built |
+| Forecast fetch, frost rule, Bedrock wording, Polly voice | Built |
+| Telegram bot, buttons, escalation with Cedar, morning calibration | Built |
+| Hindi voice replies (Transcribe hi-IN) | In review (PR #42) |
+| Web app: homepage, tonight map, farmer phone, replay, KVK console, AWS page | Built |
+| Read API (`/villages`, `/escalations`), Cognito, Amazon Location in the template | Built, not yet deployed |
+| Deployed stack, Amplify URL, demo video, field run | Added at submission |
 
 Nothing in this table is claimed as working until it appears in the demo video.
 
@@ -80,12 +82,12 @@ The forecast is a model grid, not a reading from the farmer's field; low-lying f
 make install          # dev dependencies
 make test             # unit tests
 make lint             # ruff, cfn-lint, offline SAM translation
-make deploy PROFILE=paala   # sam build + deploy to ap-south-1
-python scripts/seed.py      # load demo villages and farmers
+bash scripts/deploy.sh      # everything: Guardrail, secrets, sam deploy, seed, Cognito user, webhook
+make web                    # web app on http://127.0.0.1:5173
 python scripts/run_now.py   # start tonight's runs by hand
 ```
 
-AWS account steps (Bedrock model access, Guardrail, secrets) are in [docs/AWS_SETUP.md](docs/AWS_SETUP.md).
+Before the first deploy, follow [docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md) (Bedrock access, Telegram bot, AWS profile).
 
 ## AI coding tools
 
@@ -96,6 +98,7 @@ Claude was used for planning, code and docs in this repo, and its commits carry 
 |---|---|
 | [docs/PLAN.md](docs/PLAN.md) | Scope, hour-by-hour plan, roles, definition of done |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, services and why, data model, frost rule, guardrails |
+| [docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md) | One-command deploy, and how to give Claude access |
 | [docs/AWS_SETUP.md](docs/AWS_SETUP.md) | Every AWS setup step, in order |
 | [docs/SCORING.md](docs/SCORING.md) | Checklist to score top on every judging criterion |
 | [docs/ISSUES.md](docs/ISSUES.md) | All 20 issues and owners |

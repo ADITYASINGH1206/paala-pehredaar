@@ -39,9 +39,7 @@ def calibrate_village(store: Store, village_id: str, date_str: str) -> dict[str,
             "offsetC": float(village.get("offsetC", 0.0)),
         }
 
-    village_nights = [
-        n for n in store.nights_on(date_str) if n.get("villageId") == village_id
-    ]
+    village_nights = [n for n in store.nights_on(date_str) if n.get("villageId") == village_id]
     answered = [n for n in village_nights if isinstance(n.get("frostSeen"), bool)]
     yes_votes = sum(1 for n in answered if n["frostSeen"] is True)
     no_votes = sum(1 for n in answered if n["frostSeen"] is False)
@@ -58,9 +56,7 @@ def calibrate_village(store: Store, village_id: str, date_str: str) -> dict[str,
         }
 
     frost_calls = sum(1 for n in village_nights if n.get("risk") == "FROST")
-    non_frost_calls = sum(
-        1 for n in village_nights if n.get("risk") in ("NONE", "WATCH")
-    )
+    non_frost_calls = sum(1 for n in village_nights if n.get("risk") in ("NONE", "WATCH"))
     predicted_frost = frost_calls >= non_frost_calls and frost_calls > 0
     predicted_label = "FROST" if predicted_frost else "NONE_OR_WATCH"
 
@@ -108,7 +104,5 @@ def calibrate_village(store: Store, village_id: str, date_str: str) -> dict[str,
 
 def calibrate_date(store: Store, date_str: str) -> list[dict[str, Any]]:
     """Run calibration for every village that has recorded nights on date_str."""
-    village_ids = sorted(
-        {n["villageId"] for n in store.nights_on(date_str) if n.get("villageId")}
-    )
+    village_ids = sorted({n["villageId"] for n in store.nights_on(date_str) if n.get("villageId")})
     return [calibrate_village(store, vid, date_str) for vid in village_ids]
