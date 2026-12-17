@@ -49,12 +49,11 @@ flowchart LR
 | S3 | Forecast cache, voice notes | No cache or audio |
 | Amazon Cognito | KVK volunteer sign-in; JWT authorizer on `/escalations` | No safe volunteer access |
 | Amazon Location | Village map, search, read-only browser key | Farmers type coordinates |
-| EventBridge (rules) | Finished Transcribe job resumes the farmer's run | Polling for transcripts |
 | API Gateway (HTTP API) | Telegram webhook and read API | No way in |
 | CloudWatch, X-Ray, Powertools | Dashboard, alarms, traces, metrics | No proof it runs |
 | AWS SAM CLI | All infrastructure in `infra/template.yaml` | Manual deploys |
 
-Also in the template: Amazon Cognito (KVK volunteer sign-in, JWT authorizer on the API), Amazon Location (map, village search, browser key) and an EventBridge rule for finished Transcribe jobs. Amplify Hosting and AWS Budgets are set up in the console ([docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md)).
+Also in the template: Amazon Cognito (KVK volunteer sign-in, JWT authorizer on the API), Amazon Location (map, village search, browser key). Amplify Hosting and AWS Budgets are set up in the console ([docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md)).
 
 Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](docs/COST.md), estimated from published ap-south-1 rates).
 
@@ -66,7 +65,7 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Frost-night state machine, 17:30 / 07:00 schedules | Built |
 | Forecast fetch, frost rule, Bedrock wording, Polly voice | Built |
 | Telegram bot, buttons, escalation with Cedar, morning calibration | Built |
-| Hindi voice replies (Transcribe + EventBridge) | Built |
+| Hindi voice replies (Transcribe hi-IN) | In review (PR #42) |
 | Web app: homepage, tonight map, farmer phone, replay, KVK console, AWS page | Built |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location in the template | Built, not yet deployed |
 | Deployed stack, Amplify URL, demo video, field run | Added at submission |
