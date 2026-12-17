@@ -1,0 +1,350 @@
+{
+  "Comment": "One frost night for one farmer: load, fetch, decide, word, speak, send and wait for the reply, escalate if needed, record.",
+  "StartAt": "LoadFarmer",
+  "States": {
+    "LoadFarmer": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${LoadFunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "farmer.$": "$.Payload.farmer",
+        "village.$": "$.Payload.village",
+        "replyTimeoutSeconds.$": "$.Payload.replyTimeoutSeconds"
+      },
+      "ResultPath": "$.ctx",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.TooManyRequestsException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "FetchForecast"
+    },
+    "FetchForecast": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${FetchFunctionArn}",
+        "Payload": {
+          "farmer.$": "$.ctx.farmer",
+          "date.$": "$.date"
+        }
+      },
+      "ResultSelector": {
+        "forecast.$": "$.Payload"
+      },
+      "ResultPath": "$.fetched",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "DecideRisk"
+    },
+    "DecideRisk": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RuleFunctionArn}",
+        "Payload": {
+          "forecast.$": "$.fetched.forecast",
+          "village.$": "$.ctx.village",
+          "farmer.$": "$.ctx.farmer",
+          "date.$": "$.date"
+        }
+      },
+      "ResultSelector": {
+        "risk.$": "$.Payload.risk",
+        "hoursAtRisk.$": "$.Payload.hoursAtRisk",
+        "reason.$": "$.Payload.reason",
+        "facts.$": "$.Payload.facts"
+      },
+      "ResultPath": "$.decision",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.TooManyRequestsException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "IsThereRisk"
+    },
+    "IsThereRisk": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.decision.risk",
+          "StringEquals": "NONE",
+          "Next": "RecordNight"
+        }
+      ],
+      "Default": "WordMessage"
+    },
+    "WordMessage": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${WordFunctionArn}",
+        "Payload": {
+          "decision.$": "$.decision",
+          "farmer.$": "$.ctx.farmer",
+          "village.$": "$.ctx.village"
+        }
+      },
+      "ResultSelector": {
+        "text.$": "$.Payload.text",
+        "textEn.$": "$.Payload.textEn",
+        "usedTemplate.$": "$.Payload.usedTemplate"
+      },
+      "ResultPath": "$.message",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "SpeakMessage"
+    },
+    "SpeakMessage": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SpeakFunctionArn}",
+        "Payload": {
+          "message.$": "$.message",
+          "farmer.$": "$.ctx.farmer",
+          "date.$": "$.date"
+        }
+      },
+      "ResultSelector": {
+        "audioKey.$": "$.Payload.audioKey"
+      },
+      "ResultPath": "$.audio",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.speakError",
+          "Next": "SendAndWait"
+        }
+      ],
+      "Next": "SendAndWait"
+    },
+    "SendAndWait": {
+      "Type": "Task",
+      "Comment": "Sends the alert with buttons and pauses until the farmer replies (SendTaskSuccess from the webhook) or the timeout fires.",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${SendFunctionArn}",
+        "Payload": {
+          "taskToken.$": "$$.Task.Token",
+          "kind": "evening",
+          "farmer.$": "$.ctx.farmer",
+          "date.$": "$.date",
+          "decision.$": "$.decision",
+          "message.$": "$.message",
+          "audio.$": "$.audio"
+        }
+      },
+      "TimeoutSecondsPath": "$.ctx.replyTimeoutSeconds",
+      "ResultPath": "$.reply",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.TooManyRequestsException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.timeout",
+          "Next": "NoReply"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "WhatDidTheySay"
+    },
+    "NoReply": {
+      "Type": "Pass",
+      "Parameters": {
+        "answer": "timeout",
+        "via": "timeout"
+      },
+      "ResultPath": "$.reply",
+      "Next": "Escalate"
+    },
+    "WhatDidTheySay": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.reply.answer",
+          "StringEquals": "irrigated",
+          "Next": "RecordNight"
+        }
+      ],
+      "Default": "Escalate"
+    },
+    "Escalate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EscalateFunctionArn}",
+        "Payload": {
+          "farmer.$": "$.ctx.farmer",
+          "village.$": "$.ctx.village",
+          "date.$": "$.date",
+          "decision.$": "$.decision",
+          "reply.$": "$.reply"
+        }
+      },
+      "ResultSelector": {
+        "escalated.$": "$.Payload.escalated",
+        "to.$": "$.Payload.to",
+        "reason.$": "$.Payload.reason"
+      },
+      "ResultPath": "$.escalation",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "RecordNight"
+    },
+    "RecordNight": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${FinishFunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "recorded.$": "$.Payload.recorded"
+      },
+      "ResultPath": "$.record",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "End": true
+    },
+    "RecordFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${FinishFunctionArn}",
+        "Payload.$": "$"
+      },
+      "ResultPath": "$.record",
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "FrostNightFailed",
+      "Cause": "A step failed after retries; the night was recorded with its error."
+    }
+  }
+}

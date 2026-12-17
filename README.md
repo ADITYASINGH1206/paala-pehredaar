@@ -16,6 +16,7 @@ Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026), on AWS in `ap-s
 | [docs/AWS_SETUP.md](docs/AWS_SETUP.md) | Every AWS setup step, in order |
 | [docs/SCORING.md](docs/SCORING.md) | Checklist to score top on every judging criterion |
 | [docs/ISSUES.md](docs/ISSUES.md) | All 20 issues and owners |
+| [docs/CONTRACTS.md](docs/CONTRACTS.md) | Input and output of every state machine step |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 2:50 video script and shot list |
 | [docs/LIMITS.md](docs/LIMITS.md) | Honest limits, risks and fallbacks |
 

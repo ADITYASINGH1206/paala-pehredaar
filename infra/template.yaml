@@ -26,6 +26,10 @@ Parameters:
   TelegramWebhookSecretParam:
     Type: String
     Default: /paala/telegram/webhook-secret
+  ReplyTimeoutSeconds:
+    Type: Number
+    Default: 2700
+    Description: How long the loop waits for the farmer before escalating (45 min; shorten for demos)
 
 Globals:
   Function:
@@ -49,6 +53,7 @@ Globals:
         VILLAGES_TABLE: !Ref VillagesTable
         NIGHTS_TABLE: !Ref NightsTable
         TOKENS_TABLE: !Ref TokensTable
+        REPLY_TIMEOUT_SECONDS: !Ref ReplyTimeoutSeconds
     Tags:
       project: paala-pehredaar
       stage: !Ref Stage
@@ -168,6 +173,131 @@ Resources:
       Tags:
         - { Key: project, Value: paala-pehredaar }
 
+  # ---------- Frost-night loop ----------
+  LoadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: night.app.load
+      Description: Loads the farmer and village for a night
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref VillagesTable }
+
+  FetchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: fetch.app.handler
+      Description: Night forecast for one farm point (Open-Meteo, S3 cache)
+      Timeout: 20
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref DataBucket }
+
+  RuleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: rule.app.handler
+      Description: Deterministic frost rule - code decides
+      Timeout: 10
+
+  WordFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: word.app.handler
+      Description: Words the decided risk in Hindi; Bedrock may only reword
+      Timeout: 20
+
+  SpeakFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: speak.app.handler
+      Description: Polly Hindi voice note to S3
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: "*"
+
+  SendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: telegram.send.handler
+      Description: Sends the alert and stores the task token
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  EscalateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: escalate.app.handler
+      Description: Alerts a neighbour or KVK volunteer when the farmer cannot irrigate
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+
+  FinishFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: night.app.finish
+      Description: Records the night and emits metrics
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+
+  FrostNightLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/vendedlogs/states/paala-${Stage}-frost-night
+      RetentionInDays: 14
+
+  FrostNightStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub paala-${Stage}-frost-night
+      Type: STANDARD
+      DefinitionUri: statemachine/frost_night.asl.json
+      DefinitionSubstitutions:
+        LoadFunctionArn: !GetAtt LoadFunction.Arn
+        FetchFunctionArn: !GetAtt FetchFunction.Arn
+        RuleFunctionArn: !GetAtt RuleFunction.Arn
+        WordFunctionArn: !GetAtt WordFunction.Arn
+        SpeakFunctionArn: !GetAtt SpeakFunction.Arn
+        SendFunctionArn: !GetAtt SendFunction.Arn
+        EscalateFunctionArn: !GetAtt EscalateFunction.Arn
+        FinishFunctionArn: !GetAtt FinishFunction.Arn
+      Tracing:
+        Enabled: true
+      Logging:
+        Level: ERROR
+        IncludeExecutionData: true
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt FrostNightLogs.Arn
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref LoadFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref FetchFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref RuleFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref WordFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SpeakFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SendFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref EscalateFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref FinishFunction }
+        - Statement:
+            - Effect: Allow
+              Action:
+                - logs:CreateLogDelivery
+                - logs:GetLogDelivery
+                - logs:UpdateLogDelivery
+                - logs:DeleteLogDelivery
+                - logs:ListLogDeliveries
+                - logs:PutResourcePolicy
+                - logs:DescribeResourcePolicies
+                - logs:DescribeLogGroups
+              Resource: "*"
+      Tags:
+        project: paala-pehredaar
+
   # ---------- API ----------
   HttpApi:
     Type: AWS::Serverless::HttpApi
@@ -195,6 +325,8 @@ Resources:
             Method: GET
 
 Outputs:
+  StateMachineArn:
+    Value: !Ref FrostNightStateMachine
   FarmersTableName:
     Value: !Ref FarmersTable
   VillagesTableName:
