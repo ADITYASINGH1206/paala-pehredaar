@@ -1,0 +1,126 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Paala Pehredaar - frost-night guard for farmers (WeMakeDevs Winter Hacks 2026)
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, demo]
+  PowertoolsLayerArn:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /aws/service/powertools/python/arm64/python3.12/latest
+    Description: Public Powertools for AWS Lambda (Python) layer, resolved from the SSM parameter AWS publishes
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+  GuardrailId:
+    Type: String
+    Default: ""
+  GuardrailVersion:
+    Type: String
+    Default: DRAFT
+  TelegramTokenParam:
+    Type: String
+    Default: /paala/telegram/token
+  TelegramWebhookSecretParam:
+    Type: String
+    Default: /paala/telegram/webhook-secret
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 30
+    CodeUri: ../backend/src
+    Tracing: Active
+    Layers:
+      - !Ref PowertoolsLayerArn
+    Environment:
+      Variables:
+        STAGE: !Ref Stage
+        POWERTOOLS_SERVICE_NAME: paala-pehredaar
+        POWERTOOLS_METRICS_NAMESPACE: PaalaPehredaar
+        POWERTOOLS_LOG_LEVEL: INFO
+        DATA_BUCKET: !Ref DataBucket
+        AUDIO_BUCKET: !Ref AudioBucket
+    Tags:
+      project: paala-pehredaar
+      stage: !Ref Stage
+
+Resources:
+  # ---------- Storage ----------
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-forecast-cache
+            Status: Enabled
+            Prefix: forecast/
+            ExpirationInDays: 14
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-voice-notes
+            Status: Enabled
+            ExpirationInDays: 30
+      Tags:
+        - { Key: project, Value: paala-pehredaar }
+
+  # ---------- API ----------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Stage
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type, authorization]
+
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: health.app.handler
+      Description: GET /health - liveness probe with stage and version
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /health
+            Method: GET
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the HTTP API
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
+  DataBucketName:
+    Value: !Ref DataBucket
+  AudioBucketName:
+    Value: !Ref AudioBucket
