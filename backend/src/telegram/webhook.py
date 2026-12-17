@@ -23,6 +23,7 @@ from aws_lambda_powertools.utilities.idempotency import (
     idempotent_function,
 )
 
+from calibrate.offset import calibrate_village
 from common.http import json_response
 from common.obs import logger, metrics, tracer
 from common.store import Store
@@ -202,6 +203,11 @@ def _handle_callback_query(
             claimed["date"],
             {"frostSeen": answer == "frost_yes"},
         )
+        farmer = store.get_farmer(claimed["farmerId"]) or {}
+        night = store.get_night(claimed["farmerId"], claimed["date"]) or {}
+        village_id = farmer.get("villageId") or night.get("villageId")
+        if village_id:
+            calibrate_village(store, village_id, claimed["date"])
 
     ack = CALLBACK_ACK_TEXT[answer]
     telegram.answer_callback_query(cq_id, ack)

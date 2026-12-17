@@ -326,6 +326,10 @@ Resources:
     Properties:
       Handler: calibrate.morning.handler
       Description: 07:00 IST "frost seen?" check for one farmer
+      Environment:
+        Variables:
+          TELEGRAM_ENABLED: "true"
+          TELEGRAM_TOKEN_PARAM: !Ref TelegramTokenParam
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
@@ -411,7 +415,7 @@ Resources:
         - DynamoDBCrudPolicy: { TableName: !Ref FarmersTable }
         - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
         - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
-        - DynamoDBReadPolicy: { TableName: !Ref VillagesTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
         - SSMParameterReadPolicy: { ParameterName: paala/* }
         - Statement:
             - Effect: Allow
