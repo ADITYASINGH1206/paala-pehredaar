@@ -432,7 +432,7 @@ Resources:
     Properties:
       Handler: telegram.webhook.handler
       Description: POST /telegram - Telegram bot webhook, onboarding, and task-token resume
-      Timeout: 20
+      Timeout: 29
       Environment:
         Variables:
           TELEGRAM_ENABLED: "true"
@@ -443,10 +443,16 @@ Resources:
         - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
         - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }
         - SSMParameterReadPolicy: { ParameterName: paala/* }
         - Statement:
             - Effect: Allow
               Action: states:SendTaskSuccess
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetTranscriptionJob
               Resource: "*"
       Events:
         Webhook:

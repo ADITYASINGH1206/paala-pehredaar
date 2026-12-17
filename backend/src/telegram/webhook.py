@@ -24,10 +24,12 @@ from aws_lambda_powertools.utilities.idempotency import (
 )
 
 from calibrate.offset import calibrate_village
+from common import config
 from common.http import json_response
 from common.obs import logger, metrics, tracer
 from common.store import Store
-from telegram.api import TelegramClient, get_bot_token, get_webhook_secret
+from telegram.api import TelegramClient, get_bot_token, get_webhook_secret, inline_keyboard
+from telegram.voice import parse_intent, transcribe_voice
 
 IST = timezone(timedelta(hours=5, minutes=30))
 VALID_ANSWERS = frozenset({"irrigated", "cant", "frost_yes", "frost_no"})
@@ -164,6 +166,42 @@ def _handle_onboarding(
     return "आपका पंजीकरण पहले से पूरा है। नया पंजीकरण करने के लिए /start लिखें।"
 
 
+def _apply_answer(
+    *,
+    claimed: dict[str, Any],
+    answer: str,
+    via: str,
+    store: Store,
+    sfn: Any,
+    telegram: TelegramClient,
+    chat_id: Any,
+    transcript: str | None = None,
+) -> None:
+    task_token = claimed.get("taskToken", "")
+    if task_token and not task_token.startswith("direct:"):
+        payload: dict[str, Any] = {"answer": answer, "via": via}
+        if transcript is not None:
+            payload["transcript"] = transcript
+        sfn.send_task_success(taskToken=task_token, output=json.dumps(payload))
+
+    if answer in ("frost_yes", "frost_no"):
+        store.update_night(
+            claimed["farmerId"],
+            claimed["date"],
+            {"frostSeen": answer == "frost_yes"},
+        )
+        farmer = store.get_farmer(claimed["farmerId"]) or {}
+        night = store.get_night(claimed["farmerId"], claimed["date"]) or {}
+        village_id = farmer.get("villageId") or night.get("villageId")
+        if village_id:
+            calibrate_village(store, village_id, claimed["date"])
+
+    ack = CALLBACK_ACK_TEXT[answer]
+    if chat_id is not None:
+        telegram.send_message(chat_id, ack)
+    metrics.add_metric(name="RepliesReceived", unit=MetricUnit.Count, value=1)
+
+
 def _handle_callback_query(
     cq: dict[str, Any],
     store: Store,
@@ -190,31 +228,17 @@ def _handle_callback_query(
         telegram.answer_callback_query(cq_id, "यह जवाब पहले ही दर्ज हो चुका है।")
         return {"handled": "already_claimed", "tokenId": token_id}
 
-    task_token = claimed.get("taskToken", "")
-    if task_token and not task_token.startswith("direct:"):
-        sfn.send_task_success(
-            taskToken=task_token,
-            output=json.dumps({"answer": answer, "via": "button"}),
-        )
+    telegram.answer_callback_query(cq_id, CALLBACK_ACK_TEXT[answer])
+    _apply_answer(
+        claimed=claimed,
+        answer=answer,
+        via="button",
+        store=store,
+        sfn=sfn,
+        telegram=telegram,
+        chat_id=chat_id,
+    )
 
-    if answer in ("frost_yes", "frost_no"):
-        store.update_night(
-            claimed["farmerId"],
-            claimed["date"],
-            {"frostSeen": answer == "frost_yes"},
-        )
-        farmer = store.get_farmer(claimed["farmerId"]) or {}
-        night = store.get_night(claimed["farmerId"], claimed["date"]) or {}
-        village_id = farmer.get("villageId") or night.get("villageId")
-        if village_id:
-            calibrate_village(store, village_id, claimed["date"])
-
-    ack = CALLBACK_ACK_TEXT[answer]
-    telegram.answer_callback_query(cq_id, ack)
-    if chat_id is not None:
-        telegram.send_message(chat_id, ack)
-
-    metrics.add_metric(name="RepliesReceived", unit=MetricUnit.Count, value=1)
     logger.info(
         "callback query processed",
         extra={
@@ -232,11 +256,115 @@ def _handle_callback_query(
     }
 
 
+def _find_open_token(store: Store, farmer_id: str) -> dict[str, Any] | None:
+    now_ist = datetime.now(IST)
+    today = now_ist.date().isoformat()
+    yesterday = (now_ist.date() - timedelta(days=1)).isoformat()
+    return (
+        store.open_token_for(farmer_id, today, "evening")
+        or store.open_token_for(farmer_id, yesterday, "morning")
+        or store.open_token_for(farmer_id, today, "morning")
+    )
+
+
+def _handle_voice_message(
+    voice: dict[str, Any],
+    *,
+    chat_id: str,
+    farmer: dict[str, Any] | None,
+    store: Store,
+    sfn: Any,
+    telegram: TelegramClient,
+    s3: Any,
+    transcribe: Any,
+) -> dict[str, Any]:
+    if not farmer:
+        telegram.send_message(chat_id, "कृपया पहले /start लिखकर पंजीकरण करें।")
+        return {"handled": "voice_no_farmer"}
+
+    open_tok = _find_open_token(store, farmer["farmerId"])
+    if not open_tok:
+        telegram.send_message(chat_id, "अभी आपका कोई अलर्ट उत्तर के लिए प्रतीक्षारत नहीं है।")
+        return {"handled": "voice_no_open_token"}
+
+    kind = open_tok["kind"]
+    token_id = open_tok["tokenId"]
+    bucket = store.settings.audio_bucket or config.load().audio_bucket
+    transcript = ""
+    intent = "unknown"
+
+    if bucket:
+        try:
+            audio_bytes = telegram.download_file(str(voice["file_id"]))
+            s3_client = s3 or boto3.client("s3", region_name=store.settings.region)
+            tr_client = transcribe or boto3.client(
+                "transcribe", region_name=store.settings.region
+            )
+            transcript = transcribe_voice(
+                audio_bytes,
+                farmer_id=farmer["farmerId"],
+                file_unique_id=str(voice.get("file_unique_id") or voice["file_id"]),
+                bucket=bucket,
+                s3=s3_client,
+                transcribe=tr_client,
+            )
+            parsed = parse_intent(transcript, context_kind=kind)
+            expected = ("irrigated", "cant") if kind == "evening" else ("frost_yes", "frost_no")
+            if parsed in expected:
+                intent = parsed
+        except Exception as exc:  # noqa: BLE001 - fall back to buttons
+            logger.warning(
+                "voice transcription failed; falling back to buttons",
+                extra={"farmerId": farmer["farmerId"], "error": str(exc)},
+            )
+
+    if intent == "unknown":
+        telegram.send_message(
+            chat_id,
+            "आपकी आवाज़ स्पष्ट समझ नहीं आई। कृपया नीचे दिए गए बटन दबाएं:",
+            reply_markup=inline_keyboard(kind, token_id),
+        )
+        return {"handled": "voice_unknown", "transcript": transcript}
+
+    claimed = store.claim_token(token_id)
+    if not claimed:
+        telegram.send_message(chat_id, "यह जवाब पहले ही दर्ज हो चुका है।")
+        return {"handled": "already_claimed", "tokenId": token_id}
+
+    _apply_answer(
+        claimed=claimed,
+        answer=intent,
+        via="voice",
+        store=store,
+        sfn=sfn,
+        telegram=telegram,
+        chat_id=chat_id,
+        transcript=transcript,
+    )
+    logger.info(
+        "voice reply processed",
+        extra={
+            "farmerId": farmer["farmerId"],
+            "answer": intent,
+            "transcript": transcript,
+        },
+    )
+    return {
+        "handled": "voice_reply",
+        "farmerId": farmer["farmerId"],
+        "answer": intent,
+        "transcript": transcript,
+    }
+
+
 def _handle_message(
     msg: dict[str, Any],
     store: Store,
     sfn: Any,
     telegram: TelegramClient,
+    *,
+    s3: Any = None,
+    transcribe: Any = None,
 ) -> dict[str, Any]:
     chat_id = str(msg["chat"]["id"])
     text = str(msg.get("text") or "").strip()
@@ -272,32 +400,38 @@ def _handle_message(
         return {"handled": "onboarding_step", "step": farmer.get("onboardingStep")}
 
     if msg.get("voice"):
-        telegram.send_message(
-            chat_id,
-            "कृपया ऊपर दिए गए बटन दबाकर उत्तर दें (वॉइस उत्तर जल्द चालू होगा)।",
+        return _handle_voice_message(
+            msg["voice"],
+            chat_id=chat_id,
+            farmer=farmer,
+            store=store,
+            sfn=sfn,
+            telegram=telegram,
+            s3=s3,
+            transcribe=transcribe,
         )
-        return {"handled": "voice_placeholder"}
 
     if farmer and text:
-        lowered = text.lower()
-        today = datetime.now(IST).date().isoformat()
-        intent = None
-        if any(k in lowered for k in ("सिंचाई कर", "पानी लगा", "irrigated")):
-            intent = "irrigated"
-        elif any(k in lowered for k in ("नहीं कर", "मदद", "cant", "can't")):
-            intent = "cant"
-
-        if intent:
-            open_tok = store.open_token_for(farmer["farmerId"], today, "evening")
-            if open_tok:
+        open_tok = _find_open_token(store, farmer["farmerId"])
+        if open_tok:
+            intent = parse_intent(text, context_kind=open_tok["kind"])
+            expected = (
+                ("irrigated", "cant")
+                if open_tok["kind"] == "evening"
+                else ("frost_yes", "frost_no")
+            )
+            if intent in expected:
                 claimed = store.claim_token(open_tok["tokenId"])
-                if claimed and claimed.get("taskToken"):
-                    sfn.send_task_success(
-                        taskToken=claimed["taskToken"],
-                        output=json.dumps({"answer": intent, "via": "text"}),
+                if claimed:
+                    _apply_answer(
+                        claimed=claimed,
+                        answer=intent,
+                        via="text",
+                        store=store,
+                        sfn=sfn,
+                        telegram=telegram,
+                        chat_id=chat_id,
                     )
-                    telegram.send_message(chat_id, CALLBACK_ACK_TEXT[intent])
-                    metrics.add_metric(name="RepliesReceived", unit=MetricUnit.Count, value=1)
                     return {
                         "handled": "text_reply",
                         "farmerId": farmer["farmerId"],
@@ -318,6 +452,8 @@ def process_update(
     sfn: Any,
     telegram: TelegramClient,
     context: Any = None,
+    s3: Any = None,
+    transcribe: Any = None,
 ) -> dict[str, Any]:
     """Process one parsed Telegram update with Powertools update_id idempotency."""
     settings = store.settings
@@ -343,7 +479,9 @@ def process_update(
         if "callback_query" in payload:
             return _handle_callback_query(payload["callback_query"], store, sfn, telegram)
         if "message" in payload:
-            return _handle_message(payload["message"], store, sfn, telegram)
+            return _handle_message(
+                payload["message"], store, sfn, telegram, s3=s3, transcribe=transcribe
+            )
         return {"handled": "ignored"}
 
     return _dispatch(payload=update)
@@ -359,6 +497,8 @@ def handler(
     sfn: Any = None,
     telegram_client: Any = None,
     ssm_client: Any = None,
+    s3: Any = None,
+    transcribe: Any = None,
 ) -> dict[str, Any]:
     expected_secret = get_webhook_secret(ssm_client=ssm_client)
     provided_secret = _header(event.get("headers"), "X-Telegram-Bot-Api-Secret-Token")
@@ -379,6 +519,12 @@ def handler(
     tg_client = telegram_client or TelegramClient(get_bot_token(ssm_client=ssm_client))
 
     result = process_update(
-        update, store=store, sfn=sfn_client, telegram=tg_client, context=context
+        update,
+        store=store,
+        sfn=sfn_client,
+        telegram=tg_client,
+        context=context,
+        s3=s3,
+        transcribe=transcribe,
     )
     return json_response(200, {"ok": True, **result})
