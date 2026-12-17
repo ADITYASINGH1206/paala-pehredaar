@@ -210,6 +210,19 @@ Resources:
       Handler: word.app.handler
       Description: Words the decided risk in Hindi; Bedrock may only reword
       Timeout: 20
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          GUARDRAIL_ID: !Ref GuardrailId
+          GUARDRAIL_VERSION: !Ref GuardrailVersion
+          BEDROCK_ENABLED: "true"
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:ApplyGuardrail
+              Resource: "*"
 
   SpeakFunction:
     Type: AWS::Serverless::Function
