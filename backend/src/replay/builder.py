@@ -113,9 +113,7 @@ def _build_timeline_events(villages_out: list[dict[str, Any]]) -> list[dict[str,
                 'Balwinder taps "नहीं कर सकता ❌" (cannot irrigate). Step Functions branches to '
                 "Escalate."
             ),
-            "detailHi": (
-                'बलविंदर ने "नहीं कर सकता ❌" दबाया। Step Functions ने Escalate शाखा चलाई।'
-            ),
+            "detailHi": ('बलविंदर ने "नहीं कर सकता ❌" दबाया। Step Functions ने Escalate शाखा चलाई।'),
         },
         {
             "time": "18:13",

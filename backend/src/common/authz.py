@@ -10,7 +10,8 @@ import cedarpy
 
 from common.obs import logger
 
-_POLICY_DIR = Path(__file__).resolve().parents[2] / "policies"
+# Lives inside backend/src so `sam build` packages it with the Lambda code.
+_POLICY_DIR = Path(__file__).resolve().parents[1] / "policies"
 
 
 @lru_cache(maxsize=1)

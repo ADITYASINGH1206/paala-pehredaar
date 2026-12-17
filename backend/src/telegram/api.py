@@ -50,10 +50,7 @@ def get_webhook_secret(ssm_client: Any = None) -> str:
 def inline_keyboard(kind: str, token_id: str) -> dict[str, Any]:
     """Build Telegram inline_keyboard markup using short callback_data (<= 64 bytes)."""
     buttons = BUTTONS.get(kind, BUTTONS["evening"])
-    row = [
-        {"text": label, "callback_data": f"{answer}:{token_id}"}
-        for answer, label in buttons
-    ]
+    row = [{"text": label, "callback_data": f"{answer}:{token_id}"} for answer, label in buttons]
     return {"inline_keyboard": [row]}
 
 
@@ -88,6 +85,16 @@ class TelegramClient:
         if reply_markup is not None:
             payload["reply_markup"] = reply_markup
         return self._post_json("sendMessage", payload)
+
+    def get_file_bytes(self, file_id: str) -> bytes:
+        """Download a file the farmer sent (voice notes are OGG/Opus)."""
+        info = self._post_json("getFile", {"file_id": file_id})
+        file_path = (info.get("result") or {}).get("file_path")
+        if not file_path:
+            raise ValueError("telegram getFile returned no file_path")
+        url = f"{TELEGRAM_API_BASE}/file/bot{self.bot_token}/{file_path}"
+        with urllib.request.urlopen(url, timeout=self.timeout) as resp:
+            return resp.read()
 
     def send_voice(
         self,

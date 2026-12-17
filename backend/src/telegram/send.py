@@ -55,9 +55,7 @@ def handler(
     store = store or Store()
     farmer = event["farmer"]
     kind = event.get("kind", "evening")
-    token_id = store.save_token(
-        event["taskToken"], farmer["farmerId"], event["date"], kind
-    )
+    token_id = store.save_token(event["taskToken"], farmer["farmerId"], event["date"], kind)
 
     text = (event.get("message") or {}).get("text", "")
     chat_id = farmer.get("telegramChatId")

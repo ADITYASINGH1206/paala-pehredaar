@@ -1,0 +1,2 @@
+# Runtime dependencies packaged by `sam build` (boto3 and Powertools come from the runtime and layer).
+cedarpy>=4.1,<5

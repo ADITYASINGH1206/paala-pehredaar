@@ -40,9 +40,7 @@ def ask_morning_check(
     if not farmer or not farmer.get("active", True):
         return {"asked": False, "reason": "farmer_inactive_or_missing"}
 
-    token_id = store.save_token(
-        f"direct:{farmer_id}:{date_str}", farmer_id, date_str, "morning"
-    )
+    token_id = store.save_token(f"direct:{farmer_id}:{date_str}", farmer_id, date_str, "morning")
     chat_id = farmer.get("telegramChatId")
     use_telegram = (
         telegram_client is not None or os.environ.get("TELEGRAM_ENABLED", "").lower() == "true"

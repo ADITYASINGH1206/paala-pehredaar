@@ -28,6 +28,7 @@ from common.http import json_response
 from common.obs import logger, metrics, tracer
 from common.store import Store
 from telegram.api import TelegramClient, get_bot_token, get_webhook_secret
+from telegram.voice import parse_intent, start_voice_reply
 
 IST = timezone(timedelta(hours=5, minutes=30))
 VALID_ANSWERS = frozenset({"irrigated", "cant", "frost_yes", "frost_no"})
@@ -96,9 +97,7 @@ def _handle_onboarding(
     step = farmer.get("onboardingStep")
     if step == "name":
         villages = store.all_villages()
-        names = ", ".join(
-            f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages
-        )
+        names = ", ".join(f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages)
         farmer["name"] = text.strip()
         farmer["onboardingStep"] = "village"
         store.put_farmer(farmer)
@@ -156,10 +155,7 @@ def _handle_onboarding(
         farmer["active"] = True
         farmer["onboardingStep"] = "done"
         store.put_farmer(farmer)
-        return (
-            "आपका पंजीकरण पूरा हो गया है ✅\n"
-            "अब हर शाम 5:30 बजे आपको खेत के पाले की सूचना मिलेगी।"
-        )
+        return "आपका पंजीकरण पूरा हो गया है ✅\nअब हर शाम 5:30 बजे आपको खेत के पाले की सूचना मिलेगी।"
 
     return "आपका पंजीकरण पहले से पूरा है। नया पंजीकरण करने के लिए /start लिखें।"
 
@@ -272,21 +268,23 @@ def _handle_message(
         return {"handled": "onboarding_step", "step": farmer.get("onboardingStep")}
 
     if msg.get("voice"):
-        telegram.send_message(
-            chat_id,
-            "कृपया ऊपर दिए गए बटन दबाकर उत्तर दें (वॉइस उत्तर जल्द चालू होगा)।",
-        )
-        return {"handled": "voice_placeholder"}
+        if farmer:
+            today = datetime.now(IST).date().isoformat()
+            open_tok = store.open_token_for(farmer["farmerId"], today, "evening")
+            if open_tok:
+                try:
+                    return start_voice_reply(
+                        msg=msg, farmer=farmer, token=open_tok, store=store, telegram=telegram
+                    )
+                except Exception:  # noqa: BLE001 - buttons still work if voice fails
+                    logger.exception("voice reply failed")
+        telegram.send_message(chat_id, "कृपया ऊपर दिए गए बटन दबाकर उत्तर दें।")
+        return {"handled": "voice_no_open_alert"}
 
     if farmer and text:
         lowered = text.lower()
         today = datetime.now(IST).date().isoformat()
-        intent = None
-        if any(k in lowered for k in ("सिंचाई कर", "पानी लगा", "irrigated")):
-            intent = "irrigated"
-        elif any(k in lowered for k in ("नहीं कर", "मदद", "cant", "can't")):
-            intent = "cant"
-
+        intent = parse_intent(lowered)
         if intent:
             open_tok = store.open_token_for(farmer["farmerId"], today, "evening")
             if open_tok:

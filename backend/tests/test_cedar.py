@@ -63,8 +63,6 @@ def test_kvk_volunteer_same_village_allowed_other_village_denied():
 
 def test_escalate_handler_respects_cedar_deny_without_consent(lambda_context):
     no_consent = {**FARMER, "consentEscalation": False}
-    out = escalate.handler(
-        {"farmer": no_consent, "reply": {"answer": "cant"}}, lambda_context
-    )
+    out = escalate.handler({"farmer": no_consent, "reply": {"answer": "cant"}}, lambda_context)
     assert out["escalated"] is False
     assert "Cedar" in out["reason"]

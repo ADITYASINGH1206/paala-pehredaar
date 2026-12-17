@@ -391,6 +391,13 @@ Resources:
         AllowOrigins: ["*"]
         AllowMethods: [GET, POST, OPTIONS]
         AllowHeaders: [content-type, authorization]
+      Auth:
+        Authorizers:
+          VolunteerJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${VolunteerUserPool}
+              audience: [!Ref VolunteerUserPoolClient]
 
   HealthFunction:
     Type: AWS::Serverless::Function
@@ -437,9 +444,13 @@ Resources:
         - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
         - SSMParameterReadPolicy: { ParameterName: paala/* }
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }
         - Statement:
             - Effect: Allow
               Action: states:SendTaskSuccess
+              Resource: "*"
+            - Effect: Allow
+              Action: transcribe:StartTranscriptionJob
               Resource: "*"
       Events:
         Webhook:
@@ -448,6 +459,137 @@ Resources:
             ApiId: !Ref HttpApi
             Path: /telegram
             Method: POST
+
+  VoiceResultFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: telegram.voice.result_handler
+      Description: Transcribe hi-IN job finished -> intent -> resume the farmer's waiting execution
+      Timeout: 20
+      Environment:
+        Variables:
+          TELEGRAM_ENABLED: "true"
+          TELEGRAM_TOKEN_PARAM: !Ref TelegramTokenParam
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - SSMParameterReadPolicy: { ParameterName: paala/* }
+        - Statement:
+            - Effect: Allow
+              Action: states:SendTaskSuccess
+              Resource: "*"
+      Events:
+        TranscribeDone:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.transcribe]
+              detail-type: [Transcribe Job State Change]
+              detail:
+                TranscriptionJobStatus: [COMPLETED, FAILED]
+                TranscriptionJobName: [{ prefix: paala-voice- }]
+
+  # ---------- Web read API (villages public, escalations behind Cognito + Cedar) ----------
+  WebApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: webapi.app.handler
+      Description: GET /villages, GET /escalations, POST /escalations/{id}/acknowledge
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref VillagesTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+      Events:
+        Villages:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /villages
+            Method: GET
+        Escalations:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /escalations
+            Method: GET
+            Auth:
+              Authorizer: VolunteerJwt
+        Acknowledge:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /escalations/{id}/acknowledge
+            Method: POST
+            Auth:
+              Authorizer: VolunteerJwt
+
+  # ---------- Amazon Cognito (KVK volunteers) ----------
+  VolunteerUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub paala-volunteers-${Stage}
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: villageId
+          AttributeDataType: String
+          Mutable: true
+      UserPoolTags:
+        project: paala-pehredaar
+
+  VolunteerUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref VolunteerUserPool
+      ClientName: !Sub paala-web-${Stage}
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      ReadAttributes: [custom:villageId]
+      WriteAttributes: []
+
+  VolunteerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref VolunteerUserPool
+      GroupName: volunteer
+      Description: KVK volunteers; Cedar limits them to their own village
+
+  # ---------- Amazon Location Service (map + village search) ----------
+  VillageMap:
+    Type: AWS::Location::Map
+    Properties:
+      MapName: !Sub paala-map-${Stage}
+      Configuration:
+        Style: VectorEsriNavigation
+      PricingPlan: RequestBasedUsage
+
+  VillagePlaceIndex:
+    Type: AWS::Location::PlaceIndex
+    Properties:
+      IndexName: !Sub paala-places-${Stage}
+      DataSource: Esri
+      PricingPlan: RequestBasedUsage
+
+  WebLocationKey:
+    Type: AWS::Location::APIKey
+    Properties:
+      KeyName: !Sub paala-web-key-${Stage}
+      Description: Browser key for the web app map and village search (read-only)
+      NoExpiry: true
+      Restrictions:
+        AllowActions: [geo:GetMap*, geo:SearchPlaceIndexForText]
+        AllowResources:
+          - !GetAtt VillageMap.Arn
+          - !GetAtt VillagePlaceIndex.Arn
 
   # ---------- Observability (CloudWatch Dashboard & Alarms) ----------
   PaalaNightDashboard:
@@ -594,3 +736,14 @@ Outputs:
     Value: !Ref AudioBucket
   DashboardName:
     Value: !Ref PaalaNightDashboard
+  UserPoolId:
+    Value: !Ref VolunteerUserPool
+  UserPoolClientId:
+    Value: !Ref VolunteerUserPoolClient
+  MapName:
+    Value: !Ref VillageMap
+  PlaceIndexName:
+    Value: !Ref VillagePlaceIndex
+  LocationApiKeyName:
+    Description: Read the key value with `aws location describe-key --key-name <this>`
+    Value: !Ref WebLocationKey
