@@ -1,0 +1,754 @@
+{
+  "date": "2023-01-16",
+  "sourceNoteEn": "Recorded night (2023-01-16, Hisar cold wave) · forecasts as issued then via Open-Meteo Historical Forecast API",
+  "sourceNoteHi": "रिकॉर्ड की गई रात (2023-01-16, हिसार शीतलहर) · उस समय जारी पूर्वानुमान के आधार पर",
+  "sources": [
+    {
+      "title": "IMD / Indian Express: Severe cold wave in Haryana; Hisar minimum 0.8 C on 16 Jan 2023",
+      "url": "https://indianexpress.com/article/cities/chandigarh/chandigarh-records-lowest-minimum-temperature-of-season-at-5-7-degrees-8385745/",
+      "date": "2023-01-16"
+    },
+    {
+      "title": "Down To Earth / CSE: Haryana frost & cold wave crop impact assessment (Jan 2023)",
+      "url": "https://www.downtoearth.org.in/agriculture/haryana-worst-hit-by-frost-cold-wave-in-january-2023",
+      "date": "2023-01"
+    },
+    {
+      "title": "Open-Meteo Historical Forecast API (as-issued hourly NWP grid forecasts, CC BY 4.0)",
+      "url": "https://open-meteo.com/en/docs/historical-forecast-api",
+      "date": "2023-01-16"
+    }
+  ],
+  "villages": [
+    {
+      "villageId": "hisar",
+      "name": "Hisar",
+      "nameHi": "हिसार",
+      "district": "Hisar",
+      "lat": 29.15,
+      "lon": 75.72,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 1.8,
+      "adjMinTempC": 1.8,
+      "soilMinC": -2.0,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.4,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 1.3,
+      "reason": "FROST: ground cold (soil min -2.0 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 1.8 C (forecast 1.8 C, offset +0.0 C), windy (2.4 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.4,
+          4.7,
+          4.3,
+          3.7,
+          3.1,
+          2.8,
+          2.7,
+          2.4,
+          1.8
+        ],
+        "dew_point_2m": [
+          2.2,
+          1.9,
+          1.7,
+          1.5,
+          1.2,
+          0.8,
+          0.5,
+          0.7,
+          0.2
+        ],
+        "relative_humidity_2m": [
+          80,
+          82,
+          83,
+          86,
+          87,
+          87,
+          85,
+          88,
+          89
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.91,
+          2.8,
+          2.55,
+          2.28,
+          2.28,
+          2.2,
+          1.98,
+          1.92,
+          2.62
+        ],
+        "soil_temperature_0cm": [
+          3.3,
+          1.1,
+          0.4,
+          -0.3,
+          -0.8,
+          -1.3,
+          -1.6,
+          -1.6,
+          -2.0
+        ]
+      }
+    },
+    {
+      "villageId": "hansi",
+      "name": "Hansi",
+      "nameHi": "हांसी",
+      "district": "Hisar",
+      "lat": 29.1,
+      "lon": 75.97,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 2.2,
+      "adjMinTempC": 2.2,
+      "soilMinC": -0.4,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.2,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 4.1,
+      "reason": "FROST: ground cold (soil min -0.4 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 2.2 C (forecast 2.2 C, offset +0.0 C), windy (2.2 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.6,
+          4.9,
+          4.7,
+          4.3,
+          3.9,
+          3.4,
+          3.3,
+          2.8,
+          2.2
+        ],
+        "dew_point_2m": [
+          2.6,
+          2.5,
+          2.3,
+          1.9,
+          1.6,
+          1.3,
+          0.8,
+          0.8,
+          0.4
+        ],
+        "relative_humidity_2m": [
+          81,
+          84,
+          84,
+          84,
+          85,
+          86,
+          84,
+          87,
+          88
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.68,
+          2.51,
+          1.94,
+          2.05,
+          2.05,
+          2.05,
+          2.12,
+          1.98,
+          2.3
+        ],
+        "soil_temperature_0cm": [
+          2.9,
+          1.1,
+          0.5,
+          -0.2,
+          0.0,
+          -0.1,
+          -0.2,
+          0.1,
+          -0.4
+        ]
+      }
+    },
+    {
+      "villageId": "barwala",
+      "name": "Barwala",
+      "nameHi": "बरवाला",
+      "district": "Hisar",
+      "lat": 29.37,
+      "lon": 75.9,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 2.0,
+      "adjMinTempC": 2.0,
+      "soilMinC": -0.9,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.4,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 2.8,
+      "reason": "FROST: ground cold (soil min -0.9 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 2.0 C (forecast 2.0 C, offset +0.0 C), windy (2.4 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.4,
+          4.3,
+          3.8,
+          3.2,
+          2.9,
+          2.8,
+          3.0,
+          2.6,
+          2.0
+        ],
+        "dew_point_2m": [
+          2.5,
+          2.1,
+          1.8,
+          1.3,
+          0.8,
+          0.5,
+          0.0,
+          0.3,
+          0.0
+        ],
+        "relative_humidity_2m": [
+          81,
+          86,
+          86,
+          87,
+          86,
+          85,
+          81,
+          84,
+          87
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.37,
+          2.66,
+          2.46,
+          2.56,
+          2.5,
+          2.42,
+          2.06,
+          2.0,
+          2.41
+        ],
+        "soil_temperature_0cm": [
+          3.7,
+          1.4,
+          0.6,
+          0.1,
+          -0.6,
+          -0.7,
+          -0.9,
+          0.0,
+          -0.3
+        ]
+      }
+    },
+    {
+      "villageId": "adampur",
+      "name": "Adampur",
+      "nameHi": "आदमपुर",
+      "district": "Hisar",
+      "lat": 29.27,
+      "lon": 75.78,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 2.0,
+      "adjMinTempC": 2.0,
+      "soilMinC": -1.9,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.6,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 1.8,
+      "reason": "FROST: ground cold (soil min -1.9 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 2.0 C (forecast 2.0 C, offset +0.0 C), windy (2.6 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.6,
+          4.5,
+          4.0,
+          3.5,
+          3.1,
+          3.0,
+          3.0,
+          2.6,
+          2.0
+        ],
+        "dew_point_2m": [
+          2.3,
+          2.1,
+          1.8,
+          1.4,
+          1.0,
+          0.6,
+          0.1,
+          0.3,
+          0.0
+        ],
+        "relative_humidity_2m": [
+          79,
+          84,
+          86,
+          86,
+          86,
+          85,
+          81,
+          85,
+          87
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.72,
+          2.86,
+          2.69,
+          2.69,
+          2.62,
+          2.55,
+          2.27,
+          2.27,
+          2.62
+        ],
+        "soil_temperature_0cm": [
+          3.2,
+          0.7,
+          0.1,
+          -0.7,
+          -1.2,
+          -1.3,
+          -1.6,
+          -1.5,
+          -1.9
+        ]
+      }
+    },
+    {
+      "villageId": "agroha",
+      "name": "Agroha",
+      "nameHi": "अग्रोहा",
+      "district": "Hisar",
+      "lat": 29.33,
+      "lon": 75.62,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 1.5,
+      "adjMinTempC": 1.5,
+      "soilMinC": -1.5,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.7,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 5.2,
+      "reason": "FROST: ground cold (soil min -1.5 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 1.5 C (forecast 1.5 C, offset +0.0 C), windy (2.7 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.4,
+          4.5,
+          3.7,
+          3.1,
+          2.9,
+          2.8,
+          2.7,
+          2.1,
+          1.5
+        ],
+        "dew_point_2m": [
+          1.7,
+          1.5,
+          1.2,
+          0.9,
+          0.5,
+          0.1,
+          -0.3,
+          0.1,
+          -0.3
+        ],
+        "relative_humidity_2m": [
+          77,
+          81,
+          84,
+          85,
+          84,
+          83,
+          81,
+          87,
+          88
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.69,
+          2.86,
+          2.9,
+          2.92,
+          2.86,
+          2.69,
+          2.26,
+          2.28,
+          2.77
+        ],
+        "soil_temperature_0cm": [
+          3.5,
+          1.0,
+          0.3,
+          -0.4,
+          -0.7,
+          -0.9,
+          -1.2,
+          -1.2,
+          -1.5
+        ]
+      }
+    },
+    {
+      "villageId": "uklana",
+      "name": "Uklana",
+      "nameHi": "उकलाना",
+      "district": "Hisar",
+      "lat": 29.52,
+      "lon": 75.87,
+      "offsetC": 0.0,
+      "risk": "FROST",
+      "minTempC": 1.9,
+      "adjMinTempC": 1.9,
+      "soilMinC": -0.2,
+      "cloudMeanPct": 0,
+      "windMeanMs": 2.6,
+      "hoursAtRisk": [
+        "23:00",
+        "00:00",
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00"
+      ],
+      "forecastIssuedAt": "2023-01-16T14:00:00+05:30",
+      "gridDistanceKm": 3.8,
+      "reason": "FROST: ground cold (soil min -0.2 C <= 2.0 C), clear sky (0% <= 30%); adjusted min 1.9 C (forecast 1.9 C, offset +0.0 C), windy (2.6 m/s > 2.0 m/s)",
+      "hourly": {
+        "time": [
+          "2023-01-16T22:00",
+          "2023-01-16T23:00",
+          "2023-01-17T00:00",
+          "2023-01-17T01:00",
+          "2023-01-17T02:00",
+          "2023-01-17T03:00",
+          "2023-01-17T04:00",
+          "2023-01-17T05:00",
+          "2023-01-17T06:00"
+        ],
+        "temperature_2m": [
+          5.3,
+          4.4,
+          3.8,
+          3.3,
+          3.2,
+          3.1,
+          2.9,
+          2.5,
+          1.9
+        ],
+        "dew_point_2m": [
+          1.7,
+          1.3,
+          0.9,
+          0.6,
+          0.3,
+          -0.1,
+          -0.4,
+          0.2,
+          -0.1
+        ],
+        "relative_humidity_2m": [
+          77,
+          81,
+          81,
+          83,
+          81,
+          80,
+          79,
+          84,
+          87
+        ],
+        "cloud_cover": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wind_speed_10m": [
+          2.97,
+          3.04,
+          2.91,
+          2.9,
+          2.62,
+          2.34,
+          2.06,
+          2.0,
+          2.27
+        ],
+        "soil_temperature_0cm": [
+          2.9,
+          1.1,
+          0.4,
+          -0.2,
+          0.1,
+          -0.0,
+          -0.0,
+          1.1,
+          0.3
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "time": "17:30",
+      "kind": "decision",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "Balwinder · हिसार",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "risk": "FROST",
+      "detailEn": "EventBridge Scheduler triggers 17:30 IST run. Frost rule decides FROST for Hisar (min 1.8°C, soil min -2.0°C, cloud 0%, 23:00–06:00).",
+      "detailHi": "शाम 5:30 IST पर नियम चला: हिसार के लिए FROST — न्यूनतम हवा 1.8°C, सतह मिट्टी -2.0°C, साफ आसमान (0%)।"
+    },
+    {
+      "time": "17:32",
+      "kind": "message",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "Balwinder · हिसार",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "risk": "FROST",
+      "detailEn": "Bedrock Nova Lite (guarded + number-checked) words Hindi alert; Polly Kajal sends OGG/Opus voice note + inline buttons to Telegram (waitForTaskToken).",
+      "detailHi": "Bedrock ने सरल हिंदी संदेश लिखा और Polly (Kajal) ने वॉइस नोट व बटन Telegram पर भेजे। Step Functions किसान के जवाब की प्रतीक्षा में रुका।"
+    },
+    {
+      "time": "17:48",
+      "kind": "reply",
+      "farmerId": "demo-sunita",
+      "farmerLabel": "Sunita · बरवाला",
+      "villageName": "Barwala",
+      "villageNameHi": "बरवाला",
+      "risk": "FROST",
+      "detailEn": "Sunita taps \"सिंचाई कर दी ✅\" (Irrigated). SendTaskSuccess resumes her execution directly to RecordNight.",
+      "detailHi": "सुनीता ने \"सिंचाई कर दी ✅\" बटन दबाया। SendTaskSuccess से उनका चक्र पूरा होकर RecordNight में दर्ज हुआ।"
+    },
+    {
+      "time": "18:12",
+      "kind": "reply",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "Balwinder · हिसार",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "risk": "FROST",
+      "detailEn": "Balwinder taps \"नहीं कर सकता ❌\" (cannot irrigate). Step Functions branches to Escalate.",
+      "detailHi": "बलविंदर ने \"नहीं कर सकता ❌\" दबाया। Step Functions ने Escalate शाखा चलाई।"
+    },
+    {
+      "time": "18:13",
+      "kind": "escalation",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "Balwinder · हिसार",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "risk": "FROST",
+      "detailEn": "Cedar policy ALLOWs neighbour Gurpreet (same village, consent=true) to see tonight's risk and village only (exact GPS & history DENIED).",
+      "detailHi": "Cedar नीति ने पड़ोसी गुरप्रीत को केवल आज रात का जोखिम व गाँव देखने की अनुमति (ALLOW) दी; सटीक लोकेशन व इतिहास छिपा रहा।"
+    },
+    {
+      "time": "03:00",
+      "kind": "decision",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "Hisar & Barwala · रात के घंटे",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "risk": "FROST",
+      "detailEn": "Radiation ground frost window (23:00–06:00 IST): Hisar surface soil drops to -2.0°C under 0% cloud cover.",
+      "detailHi": "कड़ाके की ठंड के घंटे (23:00–06:00 IST): हिसार में सतह मिट्टी -2.0°C तक गिरने का अनुमान।"
+    },
+    {
+      "time": "07:00",
+      "kind": "morning_check",
+      "farmerId": "demo-balwinder",
+      "farmerLabel": "All farmers · Hisar",
+      "villageName": "Hisar",
+      "villageNameHi": "हिसार",
+      "detailEn": "07:00 IST check sent: \"पाला दिखा? हाँ / नहीं\". Farmers confirm ground frost across Hisar district villages.",
+      "detailHi": "सुबह 7:00 बजे सवाल गया: \"पाला दिखा? हाँ / नहीं\"। हिसार जिले के किसानों ने पाला दिखने की पुष्टि की।"
+    },
+    {
+      "time": "07:15",
+      "kind": "calibration",
+      "farmerId": "demo-agroha",
+      "farmerLabel": "Agroha · गाँव सुधार",
+      "villageName": "Agroha",
+      "villageNameHi": "अग्रोहा",
+      "detailEn": "Morning votes match FROST in Agroha; audit record stored in DynamoDB Villages table.",
+      "detailHi": "सुबह के उत्तर अग्रोहा के FROST अनुमान से मेल खाते हैं; ऑडिट रिकॉर्ड DynamoDB में सहेजा गया।"
+    }
+  ]
+}

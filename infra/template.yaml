@@ -405,6 +405,21 @@ Resources:
             Path: /health
             Method: GET
 
+  ReplayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: replay.app.handler
+      Description: GET /replay/{date} - frozen historical frost-night replay JSON
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref DataBucket }
+      Events:
+        Replay:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /replay/{date}
+            Method: GET
+
   TelegramWebhookFunction:
     Type: AWS::Serverless::Function
     Properties:
