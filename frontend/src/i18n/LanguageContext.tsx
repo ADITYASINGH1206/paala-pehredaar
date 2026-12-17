@@ -11,7 +11,7 @@ function getInitialLang(): Lang {
   } catch {
     // Ignore storage access errors in restricted contexts
   }
-  return 'hi';
+  return 'en';
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -34,7 +34,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang,
-      toggleLang: () => setLang(lang === 'hi' ? 'en' : 'hi'),
+      toggleLang: () => setLang(lang === 'en' ? 'hi' : 'en'),
       t: translations[lang],
     }),
     [lang],

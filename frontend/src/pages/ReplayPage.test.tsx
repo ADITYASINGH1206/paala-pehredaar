@@ -7,6 +7,7 @@ import { ReplayPage } from './ReplayPage';
 describe('ReplayPage (#19)', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.localStorage.setItem('paala_lang', 'hi');
   });
 
   it('renders without login with honest recorded-night label and plays through timeline steps', async () => {
