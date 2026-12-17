@@ -1,21 +1,65 @@
-"""Escalation step: alerts a neighbour or KVK volunteer, Cedar-checked.
+"""Escalation step: alerts a neighbour or KVK volunteer, Cedar-checked (issue #15).
 
-Contract:
-  in:  {farmer, village, date, decision, reply: {answer, via}}
+Contract (docs/CONTRACTS.md):
+  in:  {farmer, village?, date?, decision?, reply: {answer, via?}}
   out: {escalated: bool, to: farmerId | "kvk:<villageId>" | null, reason: str}
+
+Privacy (Cedar):
+  - Neighbour / KVK sees only tonight's risk and the village, never history
+    or exact farm coordinates.
+  - Prevents duplicate escalation for the same farmer and night.
 """
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from common.authz import authorize_escalation
 from common.obs import logger, tracer
+from common.store import Store
+from telegram.api import TelegramClient, get_bot_token
+
+RISK_HI = {
+    "FROST": "पाला पड़ने का खतरा",
+    "WATCH": "कड़ाके की ठंड / पाले की संभावना",
+    "NONE": "सामान्य",
+}
+
+
+def _is_numeric_chat_id(chat_id: Any) -> bool:
+    if chat_id is None:
+        return False
+    text = str(chat_id).strip()
+    return bool(text) and text.lstrip("-").isdigit()
+
+
+def format_escalation_message(
+    village: dict[str, Any] | None,
+    village_id: str,
+    decision: dict[str, Any] | None,
+    date_str: str,
+) -> str:
+    """Build a Cedar-safe alert containing only the village and tonight's risk."""
+    v = village or {}
+    village_label = str(v.get("nameHi") or v.get("name") or village_id)
+    risk = str((decision or {}).get("risk") or "FROST")
+    risk_hi = RISK_HI.get(risk, risk)
+    date_part = f" ({date_str})" if date_str else ""
+    return (
+        f"मदद सूचना · {village_label}{date_part}: आज रात {risk_hi} ({risk}) है। "
+        "गाँव में एक किसान सिंचाई नहीं कर पा रहे हैं — यदि संभव हो तो सहायता करें। (अनुमान)"
+    )
 
 
 @logger.inject_lambda_context
 @tracer.capture_lambda_handler
-def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
+def handler(
+    event: dict[str, Any],
+    context: Any,
+    store: Store | None = None,
+    telegram_client: Any = None,
+) -> dict[str, Any]:
     farmer, reply = event["farmer"], event.get("reply") or {}
     reason = "no reply" if reply.get("answer") == "timeout" else "farmer cannot irrigate"
 
@@ -36,5 +80,51 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     if not allowed:
         return {"escalated": False, "to": None, "reason": f"{reason}; denied by Cedar policy"}
 
-    logger.info("escalating", extra={"to": target, "reason": reason})
+    date_str = str(event.get("date") or "")
+    use_telegram = (
+        telegram_client is not None or os.environ.get("TELEGRAM_ENABLED", "").lower() == "true"
+    )
+    active_store = store or (Store() if (date_str and use_telegram) else None)
+
+    if active_store is not None and date_str:
+        existing = active_store.get_night(farmer["farmerId"], date_str)
+        if existing and existing.get("escalated"):
+            logger.info(
+                "skipping duplicate escalation",
+                extra={"farmerId": farmer["farmerId"], "date": date_str},
+            )
+            return {
+                "escalated": False,
+                "to": existing.get("escalatedTo"),
+                "reason": "already escalated tonight",
+            }
+
+    sent_telegram = False
+    if neighbour_id and use_telegram and active_store is not None:
+        neighbour = active_store.get_farmer(neighbour_id) or {}
+        chat_id = neighbour.get("telegramChatId")
+        if _is_numeric_chat_id(chat_id):
+            client = telegram_client or TelegramClient(get_bot_token())
+            alert_text = format_escalation_message(
+                event.get("village"), village_id, event.get("decision"), date_str
+            )
+            client.send_message(chat_id, alert_text)
+            sent_telegram = True
+
+    if active_store is not None and date_str:
+        active_store.update_night(
+            farmer["farmerId"],
+            date_str,
+            {
+                "villageId": village_id,
+                "escalated": True,
+                "escalatedTo": target,
+                "escalationReason": reason,
+            },
+        )
+
+    logger.info(
+        "escalating",
+        extra={"to": target, "reason": reason, "sentTelegram": sent_telegram},
+    )
     return {"escalated": True, "to": target, "reason": reason}
