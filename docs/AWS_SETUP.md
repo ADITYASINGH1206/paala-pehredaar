@@ -1,6 +1,6 @@
 # AWS setup — step by step
 
-Do these in order. One person (Aditya K S) owns the account; Sharad and Aditya Raj get IAM Identity Center users. Region everywhere: **ap-south-1 (Mumbai)**.
+Do these in order. One person (Aditya K S) owns the account; Sharad and Aditya Raj get IAM Identity Center users. Region everywhere: **ap-southeast-2 (Sydney)**.
 
 ## 0. Account (15 min)
 1. Sign in to the AWS account that has the hackathon's $200 credits. If credits run low, use the organisers' request form: https://www.wemakedevs.org/forms/winter-hacks-credits-request
@@ -8,7 +8,7 @@ Do these in order. One person (Aditya K S) owns the account; Sharad and Aditya R
 3. Enable **MFA** on the root user. Never use root after this.
 
 ## 1. Team access (15 min)
-1. **IAM Identity Center** → enable in `ap-south-1`.
+1. **IAM Identity Center** → enable in `ap-southeast-2`.
 2. Create users: `aditya-ks`, `sharad`, `aditya-raj`.
 3. Permission set `PowerUserAccess` + inline `iam:PassRole`, `iam:CreateRole`, `iam:AttachRolePolicy`, `iam:PutRolePolicy` scoped to `arn:aws:iam::*:role/paala-*` (SAM creates roles).
 4. Each person: `aws configure sso --profile paala`, then `aws sso login --profile paala`.
@@ -21,12 +21,12 @@ aws --version
 ```
 
 ## 3. Bedrock model access (do first — it can take time)
-1. **Bedrock → Model access** in `ap-south-1` → request **Amazon Nova Lite** (and Nova Micro as backup).
+1. **Bedrock → Model access** in `ap-southeast-2` → request **Amazon Nova Lite** (and Nova Micro as backup).
 2. If Nova Lite isn't served in Mumbai, use the cross-region inference profile `apac.amazon.nova-lite-v1:0`. Our Env submission hit exactly this confusion; the profile ID is what goes in `BedrockModelId`.
 3. **Bedrock → Guardrails → Create**: name `paala-guardrail`; deny topics (medical, politics, finance); profanity filter on; contextual grounding on. Note the guardrail ID and version.
 4. Smoke test:
 ```bash
-aws bedrock-runtime converse --profile paala --region ap-south-1 \
+aws bedrock-runtime converse --profile paala --region ap-southeast-2 \
   --model-id apac.amazon.nova-lite-v1:0 \
   --messages '[{"role":"user","content":[{"text":"नमस्ते"}]}]'
 ```
@@ -74,7 +74,7 @@ aws cognito-idp admin-create-user --profile paala --user-pool-id <UserPoolId> --
 ## 10. Amplify Hosting (web app)
 1. **Amplify → New app → Host web app → GitHub** → `ADITYASINGH1206/paala-pehredaar`, branch `main`, app root `frontend`.
 2. Build settings come from `frontend/amplify.yml`.
-3. Environment variables: `VITE_API_URL`, `VITE_USER_POOL_ID`, `VITE_USER_POOL_CLIENT_ID`, `VITE_MAP_NAME`, `VITE_REGION=ap-south-1`.
+3. Environment variables: `VITE_API_URL`, `VITE_USER_POOL_ID`, `VITE_USER_POOL_CLIENT_ID`, `VITE_MAP_NAME`, `VITE_REGION=ap-southeast-2`.
 4. New accounts can't always create CloudFront distributions while under verification; Amplify Hosting is our path either way.
 
 ## 11. Observability

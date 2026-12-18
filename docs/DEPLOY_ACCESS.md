@@ -8,7 +8,7 @@ Why it works this way: Claude's workspace, and the sandboxed shell it uses on yo
 
 ## Before either path (about 20 minutes, once)
 
-1. **AWS account and region.** Sign in to the account with the hackathon credits. Every step uses `ap-south-1` (Mumbai).
+1. **AWS account and region.** Sign in to the account with the hackathon credits. Every step uses `ap-southeast-2` (Mumbai).
 2. **Budget alarm.** Billing → Budgets → Create budget: monthly cost, $20, email at 50%, 80% and 100%.
 3. **Bedrock model access.** Bedrock console → Model access → request **Amazon Nova Lite**. This can take a while, so do it first. Until it's granted, the app sends the plain Hindi template instead of the reworded message, and still works.
 4. **Telegram bot.** In Telegram, message **@BotFather** → `/newbot` → name it (e.g. "Paala Pehredaar"). Copy the token it gives you. Don't paste it into chat; the script asks for it with hidden input.
@@ -19,7 +19,7 @@ Why it works this way: Claude's workspace, and the sandboxed shell it uses on yo
    ```
 6. **An AWS profile called `paala`.** Use either option:
    - IAM Identity Center (best): `aws configure sso --profile paala`, then `aws sso login --profile paala`
-   - An IAM user's access key: `aws configure --profile paala` (region `ap-south-1`, output `json`)
+   - An IAM user's access key: `aws configure --profile paala` (region `ap-southeast-2`, output `json`)
 
    The identity needs permission to create everything in `infra/template.yaml`. For a hackathon account, `AdministratorAccess` on a dedicated user or role is simplest. Remove it after judging.
 
@@ -67,7 +67,7 @@ Only use this if you want Claude to run the commands.
 3. **Hand over the file, not the text.** Leave `.aws-session.env` in the project folder and tell Claude it's there. Claude copies it into its workspace and deletes it there when done. Don't paste keys into chat, because chat history keeps them.
 4. **Telegram token.** Either run step 4 of Path A yourself (`bash scripts/deploy.sh` stops at the prompt; Ctrl-C after it saves), or save it directly:
    ```bash
-   aws ssm put-parameter --profile paala --region ap-south-1 \
+   aws ssm put-parameter --profile paala --region ap-southeast-2 \
      --name /paala/telegram/token --type SecureString --value '<token>'
    ```
 5. When the session expires, Claude loses access by itself. If you used a long-lived key instead, rotate it after the event.
@@ -97,6 +97,6 @@ python3 scripts/run_now.py --stage dev --profile paala --timeout 120      # one 
 ## Cleanup after judging
 
 ```bash
-sam delete --stack-name paala-pehredaar-dev --profile paala --region ap-south-1
+sam delete --stack-name paala-pehredaar-dev --profile paala --region ap-southeast-2
 ```
 Also delete the Amplify app, the Guardrail and the SSM parameters, and remove the Telegram webhook (`https://api.telegram.org/bot<token>/deleteWebhook`).

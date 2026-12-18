@@ -1,10 +1,40 @@
 # Paala Pehredaar · पाला पहरेदार
 
-**A frost-night guard for potato and mustard farmers.** At 5:30 PM a farmer gets a Hindi voice note: is tonight a frost night for *his* field? If he can't irrigate, a neighbour is asked to help. At 7 AM he's asked "पाला दिखा?" — and that answer teaches his village's frost threshold for the next night.
+**A frost-night guard for potato and mustard farmers.** At 5:30 PM a farmer gets a Hindi voice note: is tonight a frost night for *his* field? If he can't irrigate, a neighbour is asked to help. At 7 AM he's asked "पाला दिखा?", and that answer teaches his village's frost threshold for the next night.
 
-Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026), on AWS in `ap-south-1`.
+Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in `ap-southeast-2` (Sydney).
 
-> **The hard part:** deciding whether tonight is a frost night for one field when the forecast grid is kilometres wide and low-lying fields run colder — then learning each village's correction from the farmers' 7 AM answers.
+![Paala Pehredaar homepage](docs/img/landing-hero.png)
+
+> **The hard part:** deciding whether tonight is a frost night for one field when the forecast grid is kilometres wide and low-lying fields run colder, then learning each village's correction from the farmers' 7 AM answers.
+
+## Live
+
+| | Link |
+|---|---|
+| Backend API (deployed on AWS) | [`/health`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/health) · [`/villages`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/villages) · [`/replay/2023-01-16`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/replay/2023-01-16) |
+| Telegram bot | Open the bot and send `/start` (Hindi) |
+| Demo video | Added at submission |
+
+The API links above are public and need no login. The web app is the same repo's `frontend/` on Amplify Hosting.
+
+## Try it in two minutes
+
+1. Open the web app and scroll the homepage through one night (17:30 to 07:00).
+2. Go to **Judge mode** and press start. A real Step Functions run begins on AWS; each step is stamped with what AWS returned (forecast, decision, wording, Polly audio, Cedar check, DynamoDB record).
+3. Tap **नहीं कर सकता** when the run waits for a reply, and watch the escalation and the Cedar decision.
+4. Open **Jan 2023 Replay** for a real Haryana frost night, no login.
+
+## How it is built
+
+- **Code decides, AI only words.** The frost rule is plain code. Bedrock may reword the decided advice in simple Hindi, and any number that is not in the facts sends the template instead.
+- **A person is a step in the workflow.** One Step Functions execution per farmer per night waits up to 45 minutes for his reply, then escalates.
+- **Least privilege for helpers.** Cedar policies limit what a neighbour or volunteer sees to tonight's alert and the village.
+- **Everything is declared.** All infrastructure is in `infra/template.yaml`; `bash scripts/deploy.sh` does the rest.
+
+![One night, scrolled: 19:07 and 06:36](docs/img/scroll-night.png)
+
+*The scroll scene is an illustration with example numbers. Real numbers come from the forecast and the replay.*
 
 ## What it does
 
@@ -55,7 +85,7 @@ flowchart LR
 
 Also in the template: Amazon Cognito (KVK volunteer sign-in, JWT authorizer on the API), Amazon Location (map, village search, browser key). Amplify Hosting and AWS Budgets are set up in the console ([docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md)).
 
-Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](docs/COST.md), estimated from published ap-south-1 rates).
+Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](docs/COST.md), estimated from published Mumbai rates; Sydney prices differ slightly).
 
 ## Build status
 
@@ -77,7 +107,7 @@ Nothing in this table is claimed as working until it appears in the demo video.
 
 | Farmer does | Bot does |
 |---|---|
-| `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons) |
+| `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons). The bot speaks Hindi only for now |
 | Nothing, 17:30 | Hindi voice note + text with **सिंचाई कर दी** / **नहीं कर सकता** buttons |
 | Taps a button, types, or speaks | Resumes the waiting Step Functions run (speech via Transcribe hi-IN) |
 | Silent 45 min, or "can't" | Alerts the neighbour with a **मैं मदद करूँगा 🤝** button; tells the farmer who is coming |
