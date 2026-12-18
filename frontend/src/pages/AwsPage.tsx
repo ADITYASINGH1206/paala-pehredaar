@@ -168,7 +168,7 @@ export function AwsPage() {
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             {tr('Button reply on a frost night. About ₹0.53 with a voice reply, ₹0.02 on a no-frost night.', 'पाले की रात बटन जवाब पर। बोलकर जवाब पर लगभग ₹0.53, बिना पाले की रात ₹0.02।')}
           </p>
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">{tr('Estimate from published AWS prices (worked out for ap-south-1); see docs/COST.md.', 'AWS की प्रकाशित कीमतों से अनुमान; docs/COST.md देखें।')}</p>
+          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">{tr('Estimate from published AWS prices (worked out with Mumbai rates; Sydney differs slightly); see docs/COST.md.', 'AWS की प्रकाशित कीमतों से अनुमान; docs/COST.md देखें।')}</p>
         </section>
 
         <section className="rounded-3xl glass p-5">
