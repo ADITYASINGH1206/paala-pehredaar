@@ -10,7 +10,7 @@
 set -euo pipefail
 
 PROFILE="${PROFILE:-paala}"
-REGION="${REGION:-ap-south-1}"
+REGION="${REGION:-ap-southeast-2}"
 STAGE="${STAGE:-dev}"
 STACK="paala-pehredaar-${STAGE}"
 CONFIG_ENV=$([ "$STAGE" = "demo" ] && echo demo || echo default)
@@ -116,7 +116,9 @@ EOF
 ok "restart 'npm run dev' to pick it up; use the same values in Amplify's environment variables"
 
 step "7/9 Seeding villages and demo farmers"
-python3 "$ROOT/scripts/seed.py" --stage "$STAGE" --profile "$PROFILE" && ok "seeded"
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY=python3
+"$PY" "$ROOT/scripts/seed.py" --stage "$STAGE" --profile "$PROFILE" && ok "seeded"
 
 step "8/9 Demo KVK volunteer ($DEMO_VOLUNTEER)"
 if "${AWS[@]}" cognito-idp admin-get-user --user-pool-id "$POOL_ID" --username "$DEMO_VOLUNTEER" >/dev/null 2>&1; then

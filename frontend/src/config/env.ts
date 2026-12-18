@@ -15,7 +15,7 @@ function readEnv(key: string, fallback = ''): string {
 
 export const env: AppEnv = {
   apiUrl: readEnv('VITE_API_URL').replace(/\/+$/, ''),
-  region: readEnv('VITE_REGION', 'ap-south-1'),
+  region: readEnv('VITE_REGION', 'ap-southeast-2'),
   userPoolId: readEnv('VITE_USER_POOL_ID'),
   userPoolClientId: readEnv('VITE_USER_POOL_CLIENT_ID'),
   mapName: readEnv('VITE_MAP_NAME', 'paala-map'),

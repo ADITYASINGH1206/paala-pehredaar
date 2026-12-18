@@ -71,7 +71,7 @@ describe('Paala Pehredaar app shell', () => {
   });
 
   it('exposes safe default environment config', () => {
-    expect(env.region).toBe('ap-south-1');
+    expect(env.region).toBe('ap-southeast-2');
     expect(env.mapName).toBe('paala-map');
   });
 });

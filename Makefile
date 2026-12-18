@@ -30,6 +30,6 @@ web:
 	cd frontend && npm ci && npm run dev
 
 health:
-	curl -s "$$(aws cloudformation describe-stacks --profile $(PROFILE) --region ap-south-1 \
+	curl -s "$$(aws cloudformation describe-stacks --profile $(PROFILE) --region ap-southeast-2 \
 	  --stack-name paala-pehredaar-dev --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" \
 	  --output text)/health"

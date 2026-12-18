@@ -35,7 +35,7 @@ def load() -> Settings:
     env = os.environ.get
     return Settings(
         stage=env("STAGE", "dev"),
-        region=env("AWS_REGION", "ap-south-1"),
+        region=env("AWS_REGION", "ap-southeast-2"),
         data_bucket=env("DATA_BUCKET", ""),
         audio_bucket=env("AUDIO_BUCKET", ""),
         farmers_table=env("FARMERS_TABLE", "paala-farmers"),

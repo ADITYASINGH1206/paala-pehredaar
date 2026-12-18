@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.profile:
         os.environ["AWS_PROFILE"] = args.profile
 
-    session = boto3.Session(region_name="ap-south-1")
+    session = boto3.Session(region_name="ap-southeast-2")
     stack = f"paala-pehredaar-{args.stage}"
     outputs = session.client("cloudformation").describe_stacks(StackName=stack)["Stacks"][0]
     fn = next(

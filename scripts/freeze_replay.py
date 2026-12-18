@@ -51,12 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_s3:
         bucket = args.bucket or os.environ.get("DATA_BUCKET", "")
         if not bucket:
-            cfn = boto3.client("cloudformation", region_name="ap-south-1")
+            cfn = boto3.client("cloudformation", region_name="ap-southeast-2")
             stack = cfn.describe_stacks(StackName=f"paala-pehredaar-{args.stage}")["Stacks"][0]
             outputs = {o["OutputKey"]: o["OutputValue"] for o in stack.get("Outputs", [])}
             bucket = outputs["DataBucketName"]
         key = replay_key(args.date)
-        boto3.client("s3", region_name="ap-south-1").put_object(
+        boto3.client("s3", region_name="ap-southeast-2").put_object(
             Bucket=bucket,
             Key=key,
             Body=body.encode("utf-8"),
