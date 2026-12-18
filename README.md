@@ -13,7 +13,7 @@ Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in 
 | | Link |
 |---|---|
 | Backend API (deployed on AWS) | [`/health`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/health) · [`/villages`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/villages) · [`/replay/2023-01-16`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/replay/2023-01-16) |
-| Telegram bot | Open the bot and send `/start` (Hindi) |
+| Telegram bot | Open the bot and send `/start` (Hindi or English) |
 | Demo video | Added at submission |
 
 The API links above are public and need no login. The web app is the same repo's `frontend/` on Amplify Hosting.
@@ -95,7 +95,7 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Frost-night state machine, 17:30 / 07:00 schedules | Built, deployed |
 | Forecast fetch, frost rule, Bedrock wording, Polly voice | Built, deployed |
 | Telegram bot: buttons, escalation with Cedar, morning calibration, Hindi voice replies | Built, deployed |
-| Bot commands (`/aaj`, `/invite`, `/madad`, `/stop`), button onboarding, neighbour "I'll help" | Built, not yet deployed |
+| Bot commands (`/aaj`, `/invite`, `/lang`, `/madad`, `/stop`), Hindi / English choice, button onboarding, neighbour "I'll help" | Built, not yet deployed |
 | Judge mode: one real run on the deployed stack from the browser | Built, not yet deployed |
 | Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
@@ -107,13 +107,14 @@ Nothing in this table is claimed as working until it appears in the demo video.
 
 | Farmer does | Bot does |
 |---|---|
-| `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons). The bot speaks Hindi only for now |
+| `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons). Language buttons appear first; `/lang` switches later |
 | Nothing, 17:30 | Hindi voice note + text with **सिंचाई कर दी** / **नहीं कर सकता** buttons |
 | Taps a button, types, or speaks | Resumes the waiting Step Functions run (speech via Transcribe hi-IN) |
 | Silent 45 min, or "can't" | Alerts the neighbour with a **मैं मदद करूँगा 🤝** button; tells the farmer who is coming |
 | Nothing, 07:00 | "पाला दिखा?" with हाँ / नहीं; the answer moves the village offset |
 | `/aaj` | Tonight's risk for his village right now (recorded decision, or a fresh check) |
 | `/invite` | A link; whoever joins through it becomes his helper |
+| `/lang` | Switch between हिन्दी and English: every message, button and alert follows it. Voice notes and spoken replies stay Hindi, so English farmers get text and buttons |
 | `/madad`, `/stop` | Help text; stop evening alerts |
 
 ## Judge mode

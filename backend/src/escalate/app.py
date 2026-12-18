@@ -20,6 +20,7 @@ from common.obs import logger, tracer
 from common.store import Store
 from telegram.api import TelegramClient, get_bot_token
 from telegram.commands import helper_keyboard
+from telegram.i18n import TEXTS, lang_of, t
 
 RISK_HI = {
     "FROST": "पाला पड़ने का खतरा",
@@ -40,17 +41,18 @@ def format_escalation_message(
     village_id: str,
     decision: dict[str, Any] | None,
     date_str: str,
+    lang: str = "hi",
 ) -> str:
     """Build a Cedar-safe alert containing only the village and tonight's risk."""
     v = village or {}
-    village_label = str(v.get("nameHi") or v.get("name") or village_id)
-    risk = str((decision or {}).get("risk") or "FROST")
-    risk_hi = RISK_HI.get(risk, risk)
-    date_part = f" ({date_str})" if date_str else ""
-    return (
-        f"मदद सूचना · {village_label}{date_part}: आज रात {risk_hi} ({risk}) है। "
-        "गाँव में एक किसान सिंचाई नहीं कर पा रहे हैं — यदि संभव हो तो सहायता करें। (अनुमान)"
+    hi_name, en_name = v.get("nameHi"), v.get("name")
+    village_label = str(
+        (en_name or hi_name) if lang == "en" else (hi_name or en_name) or village_id
     )
+    risk = str((decision or {}).get("risk") or "FROST")
+    risk_text = t(f"esc_risk_{risk}", lang) if f"esc_risk_{risk}" in TEXTS else risk
+    date_part = f" ({date_str})" if date_str else ""
+    return t("esc_alert", lang, village=village_label, date=date_part, risk=risk_text, code=risk)
 
 
 @logger.inject_lambda_context
@@ -107,12 +109,16 @@ def handler(
         if _is_numeric_chat_id(chat_id):
             client = telegram_client or TelegramClient(get_bot_token())
             alert_text = format_escalation_message(
-                event.get("village"), village_id, event.get("decision"), date_str
+                event.get("village"),
+                village_id,
+                event.get("decision"),
+                date_str,
+                lang_of(neighbour),
             )
             client.send_message(
                 chat_id,
                 alert_text,
-                reply_markup=helper_keyboard(farmer["farmerId"], date_str),
+                reply_markup=helper_keyboard(farmer["farmerId"], date_str, lang_of(neighbour)),
             )
             sent_telegram = True
 

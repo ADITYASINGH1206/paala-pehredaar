@@ -31,17 +31,16 @@ from common.obs import logger, metrics, tracer
 from common.store import Store
 from telegram import commands
 from telegram.api import TelegramClient, get_bot_token, get_webhook_secret, inline_keyboard
+from telegram.i18n import lang_keyboard, lang_of, normalise, t
 from telegram.voice import parse_intent, transcribe_voice
 
 IST = timezone(timedelta(hours=5, minutes=30))
 VALID_ANSWERS = frozenset({"irrigated", "cant", "frost_yes", "frost_no"})
 
-CALLBACK_ACK_TEXT = {
-    "irrigated": "सिंचाई दर्ज हो गई ✅ धन्यवाद!",
-    "cant": "सूचना मिल गई। पड़ोसी / KVK को मदद के लिए संदेश भेजा जा रहा है।",
-    "frost_yes": "धन्यवाद! 'पाला दिखा' दर्ज किया गया।",
-    "frost_no": "धन्यवाद! 'पाला नहीं दिखा' दर्ज किया गया।",
-}
+
+def ack_text(answer: str, lang: str = "hi") -> str:
+    return t(f"ack_{answer}", lang)
+
 
 CROP_ALIASES = {
     "आलू": "potato",
@@ -92,59 +91,60 @@ def _match_village(text: str, villages: list[dict[str, Any]]) -> dict[str, Any] 
     return None
 
 
+def _village_label(v: dict[str, Any], lang: str) -> str:
+    return str(
+        (v.get("name") or v.get("nameHi")) if lang == "en" else (v.get("nameHi") or v["name"])
+    )
+
+
+def _village_list(villages: list[dict[str, Any]], lang: str) -> str:
+    return ", ".join(f"{_village_label(v, lang)} ({v['villageId']})" for v in villages)
+
+
 def _handle_onboarding(
     farmer: dict[str, Any],
     text: str,
     store: Store,
 ) -> str:
     step = farmer.get("onboardingStep")
+    lang = lang_of(farmer)
     if step == "name":
-        villages = store.all_villages()
-        names = ", ".join(f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages)
         farmer["name"] = text.strip()
         farmer["onboardingStep"] = "village"
         store.put_farmer(farmer)
-        return f"धन्यवाद {farmer['name']} जी! नीचे से अपना गाँव चुनें (या नाम लिखें):\n{names}"
+        names = _village_list(store.all_villages(), lang)
+        return t("ask_village", lang, name=farmer["name"], names=names)
 
     if step == "village":
         villages = store.all_villages()
         village = _match_village(text, villages)
         if not village:
-            names = ", ".join(
-                f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages
-            )
-            return f"यह गाँव सूची में नहीं मिला। कृपया इनमें से एक गाँव लिखें:\n{names}"
+            return t("village_unknown", lang, names=_village_list(villages, lang))
         farmer["villageId"] = village["villageId"]
         farmer["lat"] = round(float(village.get("lat", 29.15)), 2)
         farmer["lon"] = round(float(village.get("lon", 75.72)), 2)
         farmer["onboardingStep"] = "crops"
         store.put_farmer(farmer)
-        return (
-            f"गाँव {village.get('nameHi') or village['name']} चुना गया। "
-            "आप कौन सी फसल उगाते हैं? (जैसे: आलू, सरसों)"
-        )
+        return t("ask_crops", lang, village=_village_label(village, lang))
 
     if step == "crops":
         farmer["crops"] = _parse_crops(text)
         farmer["onboardingStep"] = "neighbour"
         store.put_farmer(farmer)
-        return (
-            "सिंचाई न कर पाने पर मदद के लिए अपने पड़ोसी का ID लिखें, या 'नहीं' लिखें। "
-            "बाद में /invite से पड़ोसी को लिंक भेज सकते हैं।"
-        )
+        return t("ask_neighbour", lang)
 
     if step == "neighbour":
         cleaned = text.strip()
         if cleaned.lower() in NO_WORDS:
             farmer.pop("neighbourId", None)
+        elif cleaned == farmer.get("farmerId") or not store.get_farmer(cleaned):
+            # An ID nobody has would make every escalation silently go nowhere.
+            return t("neighbour_unknown", lang)
         else:
             farmer["neighbourId"] = cleaned
         farmer["onboardingStep"] = "consent"
         store.put_farmer(farmer)
-        return (
-            "यदि आप सिंचाई न कर पाएं या 45 मिनट में जवाब न दें, तो क्या हम आपके पड़ोसी "
-            "या KVK स्वयंसेवक को आज रात की चेतावनी भेज सकते हैं? (हाँ / नहीं)"
-        )
+        return t("ask_consent", lang)
 
     if step == "consent":
         lowered = text.strip().lower()
@@ -153,18 +153,14 @@ def _handle_onboarding(
         elif lowered in NO_WORDS:
             consent = False
         else:
-            return "कृपया केवल 'हाँ' या 'नहीं' में उत्तर दें।"
+            return t("consent_retry", lang)
         farmer["consentEscalation"] = consent
         farmer["active"] = True
         farmer["onboardingStep"] = "done"
         store.put_farmer(farmer)
-        return (
-            "आपका पंजीकरण पूरा हो गया है ✅\n"
-            "अब हर शाम 5:30 बजे आपको खेत के पाले की सूचना मिलेगी।\n\n"
-            "/aaj — अभी आज रात का खतरा · /invite — पड़ोसी को सहायक बनाएँ · /madad — मदद"
-        )
+        return t("registered", lang)
 
-    return "आपका पंजीकरण पहले से पूरा है। नया पंजीकरण करने के लिए /start लिखें।"
+    return t("already_registered", lang)
 
 
 def _apply_answer(
@@ -197,18 +193,19 @@ def _apply_answer(
         if village_id:
             calibrate_village(store, village_id, claimed["date"])
 
-    ack = CALLBACK_ACK_TEXT[answer]
     if chat_id is not None:
-        telegram.send_message(chat_id, ack)
+        owner = store.get_farmer(claimed["farmerId"]) or {}
+        telegram.send_message(chat_id, ack_text(answer, lang_of(owner)))
     metrics.add_metric(name="RepliesReceived", unit=MetricUnit.Count, value=1)
 
 
 def _onboarding_markup(farmer: dict[str, Any] | None, store: Store) -> dict[str, Any] | None:
     step = (farmer or {}).get("onboardingStep")
+    lang = lang_of(farmer)
     if step == "village":
-        return commands.village_keyboard(store.all_villages())
+        return commands.village_keyboard(store.all_villages(), lang)
     if step == "consent":
-        return commands.CONSENT_KEYBOARD
+        return commands.consent_keyboard(lang)
     return None
 
 
@@ -231,11 +228,31 @@ def _onboarding_button(
     kind, value = data.split(":", 1)
     expected = "village" if kind == "v" else "consent"
     if not farmer or farmer.get("onboardingStep") != expected:
-        telegram.answer_callback_query(cq_id, "यह बटन अब मान्य नहीं है।")
+        telegram.answer_callback_query(cq_id, t("stale_button", lang_of(farmer)))
         return {"handled": "stale_onboarding_button"}
     telegram.answer_callback_query(cq_id, "✅")
     text = value if kind == "v" else ("हाँ" if value == "yes" else "नहीं")
     return _run_onboarding_step(farmer, text, str(chat_id), store, telegram)
+
+
+def _lang_button(
+    data: str, chat_id: Any, cq_id: str, store: Store, telegram: TelegramClient
+) -> dict[str, Any]:
+    farmer = store.farmer_by_chat(str(chat_id))
+    lang = normalise(data.split(":", 1)[1])
+    if not farmer:
+        telegram.answer_callback_query(cq_id, t("need_start", lang))
+        return {"handled": "lang_no_farmer"}
+    farmer["lang"] = lang
+    store.put_farmer(farmer)
+    telegram.answer_callback_query(cq_id, t("lang_set", lang))
+    if farmer.get("onboardingStep") == "name":
+        # Still on the first question: ask it again in the chosen language.
+        telegram.send_message(str(chat_id), t("welcome", lang), reply_markup=lang_keyboard())
+    else:
+        note = t("lang_voice_note", lang)
+        telegram.send_message(str(chat_id), t("lang_set", lang) + (f"\n{note}" if note else ""))
+    return {"handled": "lang_set", "lang": lang}
 
 
 def _handle_callback_query(
@@ -252,24 +269,27 @@ def _handle_callback_query(
 
     if data.startswith(("v:", "c:")):
         return _onboarding_button(data, chat_id, cq_id, store, telegram)
+    if data.startswith("l:"):
+        return _lang_button(data, chat_id, cq_id, store, telegram)
     if data.startswith("h:"):
         return commands.handle_helper(data, chat_id, store, telegram, cq_id)
 
+    lang = lang_of(store.farmer_by_chat(str(chat_id)))
     if ":" not in data:
-        telegram.answer_callback_query(cq_id, "अमान्य बटन।")
+        telegram.answer_callback_query(cq_id, t("bad_button", lang))
         return {"handled": "invalid_callback"}
 
     answer, token_id = data.split(":", 1)
     if answer not in VALID_ANSWERS:
-        telegram.answer_callback_query(cq_id, "अमान्य उत्तर।")
+        telegram.answer_callback_query(cq_id, t("bad_answer", lang))
         return {"handled": "invalid_answer"}
 
     claimed = store.claim_token(token_id)
     if not claimed:
-        telegram.answer_callback_query(cq_id, "यह जवाब पहले ही दर्ज हो चुका है।")
+        telegram.answer_callback_query(cq_id, t("already_recorded", lang))
         return {"handled": "already_claimed", "tokenId": token_id}
 
-    telegram.answer_callback_query(cq_id, CALLBACK_ACK_TEXT[answer])
+    telegram.answer_callback_query(cq_id, ack_text(answer, lang))
     _apply_answer(
         claimed=claimed,
         answer=answer,
@@ -320,12 +340,12 @@ def _handle_voice_message(
     transcribe: Any,
 ) -> dict[str, Any]:
     if not farmer:
-        telegram.send_message(chat_id, "कृपया पहले /start लिखकर पंजीकरण करें।")
+        telegram.send_message(chat_id, t("need_start"))
         return {"handled": "voice_no_farmer"}
 
     open_tok = _find_open_token(store, farmer["farmerId"])
     if not open_tok:
-        telegram.send_message(chat_id, "अभी आपका कोई अलर्ट उत्तर के लिए प्रतीक्षारत नहीं है।")
+        telegram.send_message(chat_id, t("no_open_alert", lang_of(farmer)))
         return {"handled": "voice_no_open_token"}
 
     kind = open_tok["kind"]
@@ -360,14 +380,14 @@ def _handle_voice_message(
     if intent == "unknown":
         telegram.send_message(
             chat_id,
-            "आपकी आवाज़ स्पष्ट समझ नहीं आई। कृपया नीचे दिए गए बटन दबाएं:",
-            reply_markup=inline_keyboard(kind, token_id),
+            t("voice_unclear", lang_of(farmer)),
+            reply_markup=inline_keyboard(kind, token_id, lang_of(farmer)),
         )
         return {"handled": "voice_unknown", "transcript": transcript}
 
     claimed = store.claim_token(token_id)
     if not claimed:
-        telegram.send_message(chat_id, "यह जवाब पहले ही दर्ज हो चुका है।")
+        telegram.send_message(chat_id, t("already_recorded", lang_of(farmer)))
         return {"handled": "already_claimed", "tokenId": token_id}
 
     _apply_answer(
@@ -421,7 +441,7 @@ def _dispatch_voice_async(
             }
         ).encode("utf-8"),
     )
-    telegram.send_message(chat_id, "आवाज़ सुन रहा हूँ… 🎙️")
+    telegram.send_message(chat_id, t("voice_listening", lang_of(farmer)))
     return {"handled": "voice_queued", "farmerId": farmer["farmerId"]}
 
 
@@ -445,7 +465,7 @@ def _handle_message(
         record: dict[str, Any] = {
             "farmerId": farmer_id,
             "telegramChatId": chat_id,
-            "lang": "hi",
+            "lang": lang_of(farmer),
             "active": False,
             "onboardingStep": "name",
             "demo": False,
@@ -454,16 +474,30 @@ def _handle_message(
         if payload.startswith("nb_") and payload[3:] != farmer_id:
             record["invitedBy"] = payload[3:]
         store.put_farmer(record)
-        telegram.send_message(
-            chat_id,
-            "नमस्ते! पाला पहरेदार में आपका स्वागत है 🌾\nकृपया अपना पूरा नाम लिखें:",
-        )
+        telegram.send_message(chat_id, t("welcome", record["lang"]), reply_markup=lang_keyboard())
         return {"handled": "onboarding_start", "farmerId": farmer_id}
 
     lowered_cmd = text.lower().split("@")[0]
+    lang = lang_of(farmer)
     if lowered_cmd in commands.HELP_WORDS:
-        telegram.send_message(chat_id, commands.HELP_TEXT)
+        telegram.send_message(chat_id, t("help", lang))
         return {"handled": "help"}
+
+    if lowered_cmd in commands.LANG_WORDS:
+        if not farmer:
+            telegram.send_message(chat_id, t("need_start"))
+            return {"handled": "lang_no_farmer"}
+        telegram.send_message(chat_id, t("lang_prompt", lang), reply_markup=lang_keyboard())
+        return {"handled": "lang_prompt"}
+
+    if (
+        farmer
+        and farmer.get("onboardingStep") in ("name", "village", "crops", "neighbour", "consent")
+        and text.startswith("/")
+    ):
+        # A command is not an answer: without this "/aaj" would be saved as the farmer's name.
+        telegram.send_message(chat_id, t("finish_registration", lang))
+        return {"handled": "command_during_onboarding"}
 
     if farmer and farmer.get("onboardingStep") in (
         "name",
@@ -481,9 +515,7 @@ def _handle_message(
     if farmer and lowered_cmd == "/stop":
         farmer["active"] = False
         store.put_farmer(farmer)
-        telegram.send_message(
-            chat_id, "ठीक है, शाम की चेतावनी बंद कर दी गई है। फिर शुरू करने के लिए /start लिखें।"
-        )
+        telegram.send_message(chat_id, t("stopped", lang))
         return {"handled": "stopped"}
 
     if farmer and lowered_cmd == "/invite":
@@ -491,8 +523,7 @@ def _handle_message(
         link = commands.invite_link(username, farmer["farmerId"])
         telegram.send_message(
             chat_id,
-            "यह लिंक अपने पड़ोसी को भेजें। वह जुड़ते ही आपका सहायक बन जाएगा, "
-            f"और आप सिंचाई न कर पाएं तो उसे संदेश जाएगा:\n{link}",
+            t("invite", lang, link=link),
         )
         return {"handled": "invite"}
 
@@ -553,8 +584,7 @@ def _handle_message(
 
     telegram.send_message(
         chat_id,
-        "पाला पहरेदार: /aaj से आज रात का खतरा देखें, /madad से सब विकल्प, "
-        "या चेतावनी संदेश के बटन दबाएं। नया पंजीकरण: /start",
+        t("fallback", lang),
     )
     return {"handled": "message_help"}
 

@@ -340,6 +340,7 @@ export function FarmerPage() {
                 ['/start', tr('Sign up with buttons: name, village, crops, consent', 'बटनों से पंजीकरण: नाम, गाँव, फ़सल, सहमति')],
                 ['/aaj', tr("Tonight's frost risk for my village, right now", 'अभी मेरे गाँव का आज रात का खतरा')],
                 ['/invite', tr('A link that makes my neighbour my helper', 'पड़ोसी को सहायक बनाने का लिंक')],
+                ['/lang', tr('Switch the bot between Hindi and English', 'बॉट की भाषा हिन्दी / English')],
                 ['/madad', tr('Everything the bot can do', 'बॉट क्या-क्या कर सकता है')],
                 ['/stop', tr('Stop evening alerts', 'शाम की चेतावनी बंद')],
                 ['🎙️', tr('Reply by voice in Hindi (Transcribe)', 'हिंदी में बोलकर जवाब (Transcribe)')],

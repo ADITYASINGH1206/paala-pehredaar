@@ -205,9 +205,7 @@ def transcribe_voice(
         job = resp["TranscriptionJob"]
         status = job["TranscriptionJobStatus"]
         if status == "COMPLETED":
-            return _read_transcript_from_s3_or_uri(
-                job, bucket=bucket, output_key=output_key, s3=s3
-            )
+            return _read_transcript_from_s3_or_uri(job, bucket=bucket, output_key=output_key, s3=s3)
         if status == "FAILED":
             raise RuntimeError(job.get("FailureReason") or "transcription failed")
         if elapsed >= max_wait_s:

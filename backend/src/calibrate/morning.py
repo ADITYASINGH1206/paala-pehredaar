@@ -19,6 +19,7 @@ from calibrate.offset import calibrate_date, calibrate_village
 from common.obs import logger, tracer
 from common.store import Store
 from telegram.api import TelegramClient, get_bot_token, inline_keyboard
+from telegram.i18n import lang_of, t
 
 
 def _is_numeric_chat_id(chat_id: Any) -> bool:
@@ -53,9 +54,10 @@ def ask_morning_check(
         return {"asked": True, "tokenId": token_id, "sent": False}
 
     client = telegram_client or TelegramClient(get_bot_token())
-    name = farmer.get("name") or "किसान"
-    text = f"सुप्रभात {name} जी! कल रात ({date_str}) क्या आपके खेत में पाला दिखा?"
-    client.send_message(chat_id, text, reply_markup=inline_keyboard("morning", token_id))
+    lang = lang_of(farmer)
+    name = farmer.get("name") or t("morning_default_name", lang)
+    text = t("morning", lang, name=name, date=date_str)
+    client.send_message(chat_id, text, reply_markup=inline_keyboard("morning", token_id, lang))
     logger.info(
         "morning check sent",
         extra={"farmerId": farmer_id, "date": date_str, "tokenId": token_id},

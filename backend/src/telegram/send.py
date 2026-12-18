@@ -19,6 +19,7 @@ from common import config
 from common.obs import logger, tracer
 from common.store import Store
 from telegram.api import TelegramClient, get_bot_token, inline_keyboard
+from telegram.i18n import lang_of
 
 
 def _is_numeric_chat_id(chat_id: Any) -> bool:
@@ -57,7 +58,14 @@ def handler(
     kind = event.get("kind", "evening")
     token_id = store.save_token(event["taskToken"], farmer["farmerId"], event["date"], kind)
 
-    text = (event.get("message") or {}).get("text", "")
+    message = event.get("message") or {}
+    lang = lang_of(farmer)
+    # English farmers get the English text and no voice note (the voice is Hindi only).
+    text = (
+        (message.get("textEn") or message.get("text", ""))
+        if lang == "en"
+        else message.get("text", "")
+    )
     chat_id = farmer.get("telegramChatId")
     use_telegram = (
         telegram_client is not None or os.environ.get("TELEGRAM_ENABLED", "").lower() == "true"
@@ -77,10 +85,10 @@ def handler(
         return {"tokenId": token_id}
 
     client = telegram_client or TelegramClient(get_bot_token())
-    markup = inline_keyboard(kind, token_id)
+    markup = inline_keyboard(kind, token_id, lang)
 
     settings = config.load()
-    audio_key = (event.get("audio") or {}).get("audioKey")
+    audio_key = None if lang == "en" else (event.get("audio") or {}).get("audioKey")
     s3_client = s3 or (boto3.client("s3") if (audio_key and settings.audio_bucket) else None)
     voice_bytes = _load_voice_bytes(audio_key, settings.audio_bucket, s3_client)
 
