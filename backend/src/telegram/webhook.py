@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -357,14 +358,45 @@ def _handle_voice_message(
     }
 
 
+def _dispatch_voice_async(
+    voice: dict[str, Any],
+    *,
+    chat_id: str,
+    farmer: dict[str, Any],
+    store: Store,
+    telegram: TelegramClient,
+    function_arn: str,
+    lambda_client: Any = None,
+) -> dict[str, Any]:
+    """ACK Telegram immediately and run Transcribe + task-token resume asynchronously."""
+    client = lambda_client or boto3.client("lambda", region_name=store.settings.region)
+    client.invoke(
+        FunctionName=function_arn,
+        InvocationType="Event",
+        Payload=json.dumps(
+            {
+                "asyncVoiceTask": {
+                    "voice": voice,
+                    "chat_id": chat_id,
+                    "farmer_id": farmer["farmerId"],
+                }
+            }
+        ).encode("utf-8"),
+    )
+    telegram.send_message(chat_id, "आवाज़ सुन रहा हूँ… 🎙️")
+    return {"handled": "voice_queued", "farmerId": farmer["farmerId"]}
+
+
 def _handle_message(
     msg: dict[str, Any],
     store: Store,
     sfn: Any,
     telegram: TelegramClient,
     *,
+    context: Any = None,
     s3: Any = None,
     transcribe: Any = None,
+    lambda_client: Any = None,
 ) -> dict[str, Any]:
     chat_id = str(msg["chat"]["id"])
     text = str(msg.get("text") or "").strip()
@@ -400,6 +432,22 @@ def _handle_message(
         return {"handled": "onboarding_step", "step": farmer.get("onboardingStep")}
 
     if msg.get("voice"):
+        fn_arn = getattr(context, "invoked_function_arn", "") if context else ""
+        if (
+            os.environ.get("ASYNC_VOICE_DISPATCH", "").lower() == "true"
+            and fn_arn
+            and farmer
+            and _find_open_token(store, farmer["farmerId"])
+        ):
+            return _dispatch_voice_async(
+                msg["voice"],
+                chat_id=chat_id,
+                farmer=farmer,
+                store=store,
+                telegram=telegram,
+                function_arn=fn_arn,
+                lambda_client=lambda_client,
+            )
         return _handle_voice_message(
             msg["voice"],
             chat_id=chat_id,
@@ -454,6 +502,7 @@ def process_update(
     context: Any = None,
     s3: Any = None,
     transcribe: Any = None,
+    lambda_client: Any = None,
 ) -> dict[str, Any]:
     """Process one parsed Telegram update with Powertools update_id idempotency."""
     settings = store.settings
@@ -480,7 +529,14 @@ def process_update(
             return _handle_callback_query(payload["callback_query"], store, sfn, telegram)
         if "message" in payload:
             return _handle_message(
-                payload["message"], store, sfn, telegram, s3=s3, transcribe=transcribe
+                payload["message"],
+                store,
+                sfn,
+                telegram,
+                context=context,
+                s3=s3,
+                transcribe=transcribe,
+                lambda_client=lambda_client,
             )
         return {"handled": "ignored"}
 
@@ -499,7 +555,26 @@ def handler(
     ssm_client: Any = None,
     s3: Any = None,
     transcribe: Any = None,
+    lambda_client: Any = None,
 ) -> dict[str, Any]:
+    if isinstance(event, dict) and "asyncVoiceTask" in event:
+        task = event["asyncVoiceTask"]
+        store = store or Store()
+        sfn_client = sfn or boto3.client("stepfunctions", region_name=store.settings.region)
+        tg_client = telegram_client or TelegramClient(get_bot_token(ssm_client=ssm_client))
+        farmer = store.get_farmer(task["farmer_id"])
+        result = _handle_voice_message(
+            task["voice"],
+            chat_id=str(task["chat_id"]),
+            farmer=farmer,
+            store=store,
+            sfn=sfn_client,
+            telegram=tg_client,
+            s3=s3,
+            transcribe=transcribe,
+        )
+        return {"ok": True, **result}
+
     expected_secret = get_webhook_secret(ssm_client=ssm_client)
     provided_secret = _header(event.get("headers"), "X-Telegram-Bot-Api-Secret-Token")
     if not expected_secret or not hmac.compare_digest(provided_secret, expected_secret):
@@ -526,5 +601,6 @@ def handler(
         context=context,
         s3=s3,
         transcribe=transcribe,
+        lambda_client=lambda_client,
     )
     return json_response(200, {"ok": True, **result})
