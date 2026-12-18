@@ -318,3 +318,89 @@ def test_telegram_client_download_file(monkeypatch):
         "https://api.telegram.org/bot123:ABC/getFile",
         "https://api.telegram.org/file/bot123:ABC/voice/file_9.oga",
     ]
+
+
+class _FakeLambda:
+    def __init__(self):
+        self.invocations = []
+
+    def invoke(self, **kwargs):
+        self.invocations.append(kwargs)
+        return {"StatusCode": 202}
+
+
+def test_webhook_voice_async_dispatch_acks_fast(store, lambda_context, monkeypatch):
+    monkeypatch.setenv("ASYNC_VOICE_DISPATCH", "true")
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "sec-123")
+    store.put_farmer({"farmerId": "balwinder", "telegramChatId": "555", "villageId": "hisar"})
+    today = datetime.now(IST).date().isoformat()
+    store.save_token("sfn-voice-async", "balwinder", today, "evening")
+
+    tg = _FakeTelegram()
+    lmb = _FakeLambda()
+    resp = webhook.handler(
+        {
+            "headers": {"x-telegram-bot-api-secret-token": "sec-123"},
+            "body": json.dumps(
+                {
+                    "update_id": 7801,
+                    "message": {
+                        "chat": {"id": 555},
+                        "voice": {"file_id": "tg-file-a", "file_unique_id": "uniq-a"},
+                    },
+                }
+            ),
+        },
+        lambda_context,
+        store=store,
+        sfn=_FakeSfn(),
+        telegram_client=tg,
+        lambda_client=lmb,
+    )
+    assert resp["statusCode"] == 200
+    body = json.loads(resp["body"])
+    assert body["handled"] == "voice_queued"
+    assert len(lmb.invocations) == 1
+    assert lmb.invocations[0]["InvocationType"] == "Event"
+    payload = json.loads(lmb.invocations[0]["Payload"].decode("utf-8"))
+    assert payload["asyncVoiceTask"]["farmer_id"] == "balwinder"
+    assert any("आवाज़ सुन रहा हूँ" in m["text"] for m in tg.messages)
+
+
+def test_webhook_async_voice_task_runs_transcribe_and_resumes(store, lambda_context, monkeypatch):
+    monkeypatch.setenv("AUDIO_BUCKET", "audio-bucket")
+    store.put_farmer({"farmerId": "balwinder", "telegramChatId": "555", "villageId": "hisar"})
+    today = datetime.now(IST).date().isoformat()
+    token_id = store.save_token("sfn-voice-tok-2", "balwinder", today, "evening")
+
+    with mock_aws():
+        s3 = boto3.client("s3", region_name="ap-southeast-2")
+        s3.create_bucket(
+            Bucket="audio-bucket",
+            CreateBucketConfiguration={"LocationConstraint": "ap-southeast-2"},
+        )
+        tr = _FakeTranscribe(s3, transcript="मैंने पानी लगा दिया")
+        tg = _FakeTelegram()
+        sfn = _FakeSfn()
+
+        out = webhook.handler(
+            {
+                "asyncVoiceTask": {
+                    "voice": {"file_id": "tg-file-2", "file_unique_id": "uniq-2"},
+                    "chat_id": "555",
+                    "farmer_id": "balwinder",
+                }
+            },
+            lambda_context,
+            store=store,
+            sfn=sfn,
+            telegram_client=tg,
+            s3=s3,
+            transcribe=tr,
+        )
+        assert out["ok"] is True
+        assert out["answer"] == "irrigated"
+        assert len(sfn.resumed) == 1
+        assert sfn.resumed[0]["taskToken"] == "sfn-voice-tok-2"
+        assert store.claim_token(token_id) is None
+
