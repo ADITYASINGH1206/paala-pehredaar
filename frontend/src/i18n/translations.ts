@@ -188,7 +188,7 @@ export const translations: Record<Lang, TranslationStrings> = {
     consoleAckedBadge: 'स्वीकृत',
     footerLimits:
       'यह IMD की आधिकारिक सलाह नहीं है। हर संख्या मॉडल अनुमान (अनुमान / estimate) है।',
-    footerCredits: 'मौसम डेटा: Open-Meteo.com (CC BY 4.0) · AWS ap-south-1 पर निर्मित',
+    footerCredits: 'मौसम डेटा: Open-Meteo.com (CC BY 4.0) · AWS पर निर्मित',
     estimateTag: 'अनुमान / estimate',
     riskLabels: {
       NONE: 'खतरा नहीं',
@@ -288,7 +288,7 @@ export const translations: Record<Lang, TranslationStrings> = {
     consoleAckedBadge: 'Acknowledged',
     footerLimits:
       'Not an official IMD advisory. Every forecast figure is a grid estimate (अनुमान).',
-    footerCredits: 'Weather data by Open-Meteo.com (CC BY 4.0) · Built on AWS ap-south-1',
+    footerCredits: 'Weather data by Open-Meteo.com (CC BY 4.0) · Built on AWS',
     estimateTag: 'अनुमान / estimate',
     riskLabels: {
       NONE: 'NONE',

@@ -1,5 +1,6 @@
-import { Cloud, History, MapPin, ShieldCheck, Smartphone } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Cloud, Gavel, History, MapPin, ShieldCheck, Smartphone } from 'lucide-react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ApiStatusPill } from './ApiStatus';
 import { useLanguage } from '../i18n/useLanguage';
 import { useTr } from '../i18n/useTr';
 import { BrandLink } from './Brand';
@@ -8,6 +9,7 @@ import { LanguageToggle, ThemeToggle } from './Toggles';
 export function Layout() {
   const { t } = useLanguage();
   const tr = useTr();
+  const location = useLocation();
 
   const links = [
     { to: '/app', end: true, icon: MapPin, label: t.navTonight },
@@ -15,6 +17,7 @@ export function Layout() {
     { to: '/app/replay', icon: History, label: t.navReplay },
     { to: '/app/console', icon: ShieldCheck, label: t.navConsole },
     { to: '/app/aws', icon: Cloud, label: tr('On AWS', 'AWS पर') },
+    { to: '/app/judge', icon: Gavel, label: tr('Judge mode', 'जज मोड') },
   ];
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -35,6 +38,7 @@ export function Layout() {
         <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
           <BrandLink />
           <div className="flex items-center gap-2">
+            <ApiStatusPill />
             <ThemeToggle />
             <LanguageToggle />
           </div>
@@ -53,7 +57,9 @@ export function Layout() {
       </header>
 
       <main className="relative flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7">
-        <Outlet />
+        <div key={location.pathname} className="animate-rise">
+          <Outlet />
+        </div>
       </main>
 
       <footer className="relative border-t border-slate-200 dark:border-white/10 bg-white/70 dark:bg-night-950/80 mt-8">

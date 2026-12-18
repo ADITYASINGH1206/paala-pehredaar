@@ -69,7 +69,8 @@ def test_seed_is_idempotent_and_keeps_learned_offsets(ddb, monkeypatch):
     villages = json.loads((ROOT / "backend/seed/villages.json").read_text())
     farmers = json.loads((ROOT / "backend/seed/farmers.json").read_text())
     assert len(store.all_villages()) == len(villages)
-    assert len(store.all_farmers()) == len(farmers)
+    assert len(store.all_farmers()) == len([f for f in farmers if f.get("active", True)])
+    assert len(store.all_farmers(active_only=False)) == len(farmers)
     assert store.get_village("hisar")["offsetC"] == -1.5
     assert all(f["demo"] for f in store.all_farmers())
 

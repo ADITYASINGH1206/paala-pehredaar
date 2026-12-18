@@ -19,6 +19,7 @@ from common.authz import authorize_escalation
 from common.obs import logger, tracer
 from common.store import Store
 from telegram.api import TelegramClient, get_bot_token
+from telegram.commands import helper_keyboard
 
 RISK_HI = {
     "FROST": "पाला पड़ने का खतरा",
@@ -108,7 +109,11 @@ def handler(
             alert_text = format_escalation_message(
                 event.get("village"), village_id, event.get("decision"), date_str
             )
-            client.send_message(chat_id, alert_text)
+            client.send_message(
+                chat_id,
+                alert_text,
+                reply_markup=helper_keyboard(farmer["farmerId"], date_str),
+            )
             sent_telegram = True
 
     if active_store is not None and date_str:

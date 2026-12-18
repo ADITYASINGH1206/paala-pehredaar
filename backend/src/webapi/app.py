@@ -38,12 +38,20 @@ def _num(value: Any, default: float = 0.0) -> float:
         return default
 
 
+def _opt(value: Any) -> float | None:
+    """A number, or None when the night has no value (never a made-up 0)."""
+    try:
+        return None if value is None else float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def village_risks(store: Store, date: str) -> list[dict[str, Any]]:
     nights = store.nights_on(date)
     worst: dict[str, dict[str, Any]] = {}
     for n in nights:
         vid = n.get("villageId")
-        if not vid or not n.get("risk"):
+        if not vid or not n.get("risk") or str(n.get("farmerId", "")).startswith("judge-"):
             continue
         cur = worst.get(vid)
         if cur is None or RISK_ORDER.get(n["risk"], 0) > RISK_ORDER.get(cur["risk"], 0):
@@ -67,12 +75,12 @@ def village_risks(store: Store, date: str) -> list[dict[str, Any]]:
                 "risk": n.get("risk", "NONE"),
                 "minTempC": None if min_t != min_t else min_t,
                 "adjMinTempC": None if adj != adj else adj,
-                "soilMinC": _num(n.get("soilMinC")),
-                "cloudMeanPct": _num(n.get("cloudMeanPct")),
-                "windMeanMs": _num(n.get("windMeanMs")),
+                "soilMinC": _opt(n.get("soilMinC")),
+                "cloudMeanPct": _opt(n.get("cloudMeanPct")),
+                "windMeanMs": _opt(n.get("windMeanMs")),
                 "hoursAtRisk": n.get("hoursAtRisk") or [],
                 "forecastIssuedAt": n.get("forecastIssuedAt") or "",
-                "gridDistanceKm": _num(n.get("gridDistanceKm")),
+                "gridDistanceKm": _opt(n.get("gridDistanceKm")),
                 "reason": n.get("reason") or "",
                 "lastUpdated": v.get("lastUpdated"),
                 "hasForecast": bool(n),

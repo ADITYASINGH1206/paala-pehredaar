@@ -61,16 +61,34 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 
 | Part | Status |
 |---|---|
-| SAM stack, DynamoDB, seed data, CI | Built |
-| Frost-night state machine, 17:30 / 07:00 schedules | Built |
-| Forecast fetch, frost rule, Bedrock wording, Polly voice | Built |
-| Telegram bot, buttons, escalation with Cedar, morning calibration | Built |
-| Hindi voice replies (Transcribe hi-IN) | In review (PR #42) |
-| Web app: homepage, tonight map, farmer phone, replay, KVK console, AWS page | Built |
-| Read API (`/villages`, `/escalations`), Cognito, Amazon Location in the template | Built, not yet deployed |
-| Deployed stack, Amplify URL, demo video, field run | Added at submission |
+| SAM stack, DynamoDB, seed data, CI | Built, deployed (ap-southeast-2) |
+| Frost-night state machine, 17:30 / 07:00 schedules | Built, deployed |
+| Forecast fetch, frost rule, Bedrock wording, Polly voice | Built, deployed |
+| Telegram bot: buttons, escalation with Cedar, morning calibration, Hindi voice replies | Built, deployed |
+| Bot commands (`/aaj`, `/invite`, `/madad`, `/stop`), button onboarding, neighbour "I'll help" | Built, not yet deployed |
+| Judge mode: one real run on the deployed stack from the browser | Built, not yet deployed |
+| Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built |
+| Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
+| Amplify URL, demo video, field run | Added at submission |
 
 Nothing in this table is claimed as working until it appears in the demo video.
+
+## Telegram bot
+
+| Farmer does | Bot does |
+|---|---|
+| `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons) |
+| Nothing, 17:30 | Hindi voice note + text with **सिंचाई कर दी** / **नहीं कर सकता** buttons |
+| Taps a button, types, or speaks | Resumes the waiting Step Functions run (speech via Transcribe hi-IN) |
+| Silent 45 min, or "can't" | Alerts the neighbour with a **मैं मदद करूँगा 🤝** button; tells the farmer who is coming |
+| Nothing, 07:00 | "पाला दिखा?" with हाँ / नहीं; the answer moves the village offset |
+| `/aaj` | Tonight's risk for his village right now (recorded decision, or a fresh check) |
+| `/invite` | A link; whoever joins through it becomes his helper |
+| `/madad`, `/stop` | Help text; stop evening alerts |
+
+## Judge mode
+
+`/app/judge` starts a real execution of the frost-night state machine on the deployed stack for a judge-only farmer. It shows each step as AWS returns it: forecast, rule decision, Bedrock wording, the Polly audio file, the wait, the Cedar-checked escalation, and the DynamoDB record. The judge farmer has no Telegram chat and a fixed cold night, so no real farmer is messaged, and it is inactive, so the nightly schedule never runs it. One run at a time; the wait times out after 60 seconds.
 
 ## Honest limits
 
@@ -98,6 +116,7 @@ Claude was used for planning, code and docs in this repo, and its commits carry 
 |---|---|
 | [docs/PLAN.md](docs/PLAN.md) | Scope, hour-by-hour plan, roles, definition of done |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, services and why, data model, frost rule, guardrails |
+| [docs/TESTING.md](docs/TESTING.md) | Manual test plan for the bot, web app and video shots |
 | [docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md) | One-command deploy, and how to give Claude access |
 | [docs/AWS_SETUP.md](docs/AWS_SETUP.md) | Every AWS setup step, in order |
 | [docs/SCORING.md](docs/SCORING.md) | Checklist to score top on every judging criterion |

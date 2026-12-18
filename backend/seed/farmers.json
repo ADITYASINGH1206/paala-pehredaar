@@ -6,7 +6,10 @@
     "villageId": "hisar",
     "lat": 29.16,
     "lon": 75.73,
-    "crops": ["potato", "mustard"],
+    "crops": [
+      "potato",
+      "mustard"
+    ],
     "acres": 4,
     "neighbourId": "demo-gurpreet",
     "consentEscalation": true,
@@ -21,7 +24,9 @@
     "villageId": "hisar",
     "lat": 29.17,
     "lon": 75.72,
-    "crops": ["mustard"],
+    "crops": [
+      "mustard"
+    ],
     "acres": 6,
     "neighbourId": "demo-balwinder",
     "consentEscalation": true,
@@ -36,11 +41,50 @@
     "villageId": "barwala",
     "lat": 29.36,
     "lon": 75.91,
-    "crops": ["potato"],
+    "crops": [
+      "potato"
+    ],
     "acres": 2,
     "consentEscalation": false,
     "telegramChatId": "demo-chat-sunita",
     "demo": true,
     "active": true
+  },
+  {
+    "farmerId": "judge-balwinder",
+    "name": "Balwinder (judge demo)",
+    "lang": "hi",
+    "villageId": "barwala",
+    "lat": 29.37,
+    "lon": 75.9,
+    "crops": [
+      "potato",
+      "mustard"
+    ],
+    "acres": 4,
+    "neighbourId": "judge-gurpreet",
+    "consentEscalation": true,
+    "telegramChatId": "judge-no-chat",
+    "demo": true,
+    "judge": true,
+    "demoNight": "cold",
+    "active": false
+  },
+  {
+    "farmerId": "judge-gurpreet",
+    "name": "Gurpreet (judge demo neighbour)",
+    "lang": "hi",
+    "villageId": "barwala",
+    "lat": 29.37,
+    "lon": 75.9,
+    "crops": [
+      "mustard"
+    ],
+    "acres": 6,
+    "consentEscalation": true,
+    "telegramChatId": "judge-no-chat",
+    "demo": true,
+    "judge": true,
+    "active": false
   }
 ]

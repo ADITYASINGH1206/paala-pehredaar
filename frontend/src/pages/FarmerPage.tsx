@@ -334,6 +334,27 @@ export function FarmerPage() {
           )}
 
           <section className="rounded-3xl glass p-5">
+            <h2 className="font-bold">{tr('Try the real bot on Telegram', 'Telegram पर असली बॉट आज़माएँ')}</h2>
+            <div className="mt-3 grid sm:grid-cols-2 gap-2 text-sm">
+              {[
+                ['/start', tr('Sign up with buttons: name, village, crops, consent', 'बटनों से पंजीकरण: नाम, गाँव, फ़सल, सहमति')],
+                ['/aaj', tr("Tonight's frost risk for my village, right now", 'अभी मेरे गाँव का आज रात का खतरा')],
+                ['/invite', tr('A link that makes my neighbour my helper', 'पड़ोसी को सहायक बनाने का लिंक')],
+                ['/madad', tr('Everything the bot can do', 'बॉट क्या-क्या कर सकता है')],
+                ['/stop', tr('Stop evening alerts', 'शाम की चेतावनी बंद')],
+                ['🎙️', tr('Reply by voice in Hindi (Transcribe)', 'हिंदी में बोलकर जवाब (Transcribe)')],
+                ['🤝', tr('Neighbour taps "मैं मदद करूँगा"; the farmer is told who is coming', 'पड़ोसी "मैं मदद करूँगा" दबाता है; किसान को बताया जाता है')],
+                ['07:00', tr('"पाला दिखा?" with हाँ / नहीं buttons', '"पाला दिखा?" हाँ / नहीं बटन')],
+              ].map(([k, v]) => (
+                <div key={k} className="flex gap-3 rounded-xl bg-slate-50 dark:bg-white/5 px-3 py-2">
+                  <code className="font-bold text-sky-700 dark:text-ice-300 shrink-0 w-14">{k}</code>
+                  <span className="text-slate-700 dark:text-slate-300">{v}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-3xl glass p-5">
             <h2 className="font-bold">{tr('What AWS did', 'AWS ने क्या किया')}</h2>
             {log.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{tr('Press "Start 17:30 run".', '"17:30 रन शुरू करें" दबाएँ।')}</p>

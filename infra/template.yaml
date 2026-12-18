@@ -466,6 +466,50 @@ Resources:
             Path: /telegram
             Method: POST
 
+  # ---------- Judge mode: one real run on the deployed stack, from the browser ----------
+  JudgeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: judge.app.handler
+      Description: Starts and reads a judge-only frost-night execution (no real phone is messaged)
+      Timeout: 15
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref FrostNightStateMachine
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: states:StartExecution
+              Resource: !Ref FrostNightStateMachine
+            - Effect: Allow
+              Action: [states:DescribeExecution, states:GetExecutionHistory]
+              Resource: !Sub "arn:${AWS::Partition}:states:${AWS::Region}:${AWS::AccountId}:execution:${FrostNightStateMachine.Name}:judge-*"
+            - Effect: Allow
+              Action: states:SendTaskSuccess
+              Resource: "*"
+      Events:
+        Start:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /judge/runs
+            Method: POST
+        Status:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /judge/runs/{name}
+            Method: GET
+        Reply:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /judge/runs/{name}/reply
+            Method: POST
+
   # ---------- Web read API (villages public, escalations behind Cognito + Cedar) ----------
   WebApiFunction:
     Type: AWS::Serverless::Function

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  BellRing,
   Brain,
   Clock,
   Cloud,
   Database,
   Droplets,
+  Gavel,
   Gauge,
   History,
   Lock,
@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Smartphone,
   Snowflake,
-  Sprout,
   ThermometerSnowflake,
   Timer,
   Users,
@@ -25,7 +24,10 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandLink } from '../components/Brand';
+import { ApiStatusPill } from '../components/ApiStatus';
 import { FieldSilhouette, FrostFlakes, Moon, Starfield } from '../components/NightScene';
+import { Reveal } from '../components/Reveal';
+import { ScrollNight } from '../components/ScrollNight';
 import { TelegramPhone, type ChatMessage } from '../components/TelegramPhone';
 import { LanguageToggle, ThemeToggle } from '../components/Toggles';
 import { useLanguage } from '../i18n/useLanguage';
@@ -102,49 +104,6 @@ export function LandingPage() {
     },
   ];
 
-  const night = [
-    {
-      time: '17:30',
-      icon: Volume2,
-      title: tr('A Hindi voice note for his field', 'उसके खेत के लिए हिंदी वॉइस नोट'),
-      body: tr(
-        'A fixed rule checks tonight\'s forecast for his village. If frost is likely, he hears it in Hindi, with the forecast time and the word "estimate".',
-        'एक तय नियम उसके गाँव का आज रात का पूर्वानुमान जाँचता है। पाले की संभावना हो तो वह हिंदी में सुनता है, पूर्वानुमान के समय और "अनुमान" शब्द के साथ।',
-      ),
-      aws: 'EventBridge Scheduler · Lambda · Bedrock · Polly',
-    },
-    {
-      time: '17:31',
-      icon: Smartphone,
-      title: tr('He taps a button or speaks', 'वह बटन दबाता है या बोलता है'),
-      body: tr(
-        '"Irrigated" or "Can\'t". A spoken Hindi reply works too, for farmers who do not type.',
-        '"सिंचाई कर दी" या "नहीं कर सकता"। बोलकर हिंदी जवाब भी चलता है, उनके लिए जो टाइप नहीं करते।',
-      ),
-      aws: 'API Gateway · Transcribe hi-IN',
-    },
-    {
-      time: '18:15',
-      icon: BellRing,
-      title: tr('If he can\'t, a neighbour is asked', 'वह न कर सके तो पड़ोसी को सूचना'),
-      body: tr(
-        'On "can\'t", or after 45 minutes of silence, a neighbour or KVK volunteer gets an alert. They see tonight\'s risk and the village, never his history or exact location.',
-        '"नहीं कर सकता" पर, या 45 मिनट चुप्पी के बाद, पड़ोसी या KVK स्वयंसेवक को अलर्ट जाता है। उन्हें आज रात का खतरा और गाँव दिखता है, उसका इतिहास या सटीक लोकेशन कभी नहीं।',
-      ),
-      aws: 'Step Functions waitForTaskToken · Cedar',
-    },
-    {
-      time: '07:00',
-      icon: Sprout,
-      title: tr('"Did you see frost?"', '"पाला दिखा?"'),
-      body: tr(
-        'Every morning each farmer answers yes or no. Those answers move the village\'s frost threshold, so the next warning fits his fields better.',
-        'हर सुबह हर किसान हाँ या ना में जवाब देता है। इन जवाबों से गाँव की पाला सीमा बदलती है, ताकि अगली चेतावनी उसके खेतों पर बेहतर बैठे।',
-      ),
-      aws: 'DynamoDB · calibration Lambda',
-    },
-  ];
-
   const services = [
     { icon: Workflow, name: 'Step Functions', job: tr('One run per farmer per night; waits for his reply, then escalates', 'हर किसान की हर रात एक रन; जवाब का इंतज़ार, फिर सहायता') },
     { icon: Timer, name: 'EventBridge Scheduler', job: tr('17:30 and 07:00 in Asia/Kolkata time', 'Asia/Kolkata समय में 17:30 और 07:00') },
@@ -166,6 +125,7 @@ export function LandingPage() {
     { to: '/app/replay', icon: History, title: t.navReplay, body: tr('A real Haryana frost night, no login', 'हरियाणा की असली पाला रात, बिना लॉगिन') },
     { to: '/app/console', icon: ShieldCheck, title: t.navConsole, body: tr('Volunteer view, scoped by Cedar', 'Cedar से सीमित स्वयंसेवक दृश्य') },
     { to: '/app/aws', icon: Cloud, title: tr('On AWS', 'AWS पर'), body: tr('Architecture, live health and cost', 'आर्किटेक्चर, लाइव हेल्थ और लागत') },
+    { to: '/app/judge', icon: Gavel, title: tr('Judge mode', 'जज मोड'), body: tr('One real run on the deployed stack', 'चल रहे सिस्टम पर एक असली रन') },
   ];
 
   return (
@@ -183,6 +143,7 @@ export function LandingPage() {
             <a href="#aws" className="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">AWS</a>
           </nav>
           <div className="flex items-center gap-2">
+            <ApiStatusPill />
             <ThemeToggle />
             <LanguageToggle />
           </div>
@@ -253,45 +214,24 @@ export function LandingPage() {
           )}
         />
         <div className="mt-10 grid md:grid-cols-3 gap-4">
-          {problems.map(({ icon: Icon, title, body }) => (
-            <article key={title} className="rounded-3xl glass p-6 hover:-translate-y-1 transition-transform">
+          {problems.map(({ icon: Icon, title, body }, i) => (
+            <Reveal key={title} delay={i * 120}>
+            <article className="h-full rounded-3xl glass p-6 hover:-translate-y-1 transition-transform">
               <span className="h-12 w-12 rounded-2xl bg-sky-100 text-sky-700 dark:bg-ice-400/15 dark:text-ice-300 inline-flex items-center justify-center">
                 <Icon className="w-6 h-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-xl font-bold">{title}</h3>
               <p className="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">{body}</p>
             </article>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* ONE NIGHT */}
-      <section id="night" className="relative overflow-hidden border-y border-slate-200 dark:border-white/10 bg-white/60 dark:bg-night-900/60">
-        <div className="max-w-6xl mx-auto px-4 py-16 sm:py-24">
-          <SectionTitle
-            kicker={tr('One night with Paala Pehredaar', 'पाला पहरेदार के साथ एक रात')}
-            title={tr('From the forecast to the field, and back', 'पूर्वानुमान से खेत तक, और वापस')}
-          />
-          <ol className="mt-12 relative grid gap-6 md:grid-cols-4">
-            <div aria-hidden="true" className="hidden md:block absolute top-7 left-[6%] right-[6%] h-px border-t-2 border-dashed border-sky-300 dark:border-ice-400/40" />
-            {night.map(({ time, icon: Icon, title, body, aws }) => (
-              <li key={time} className="relative">
-                <div className="flex items-center gap-3">
-                  <span className="relative z-10 h-14 w-14 rounded-2xl bg-slate-900 text-white dark:bg-ice-400 dark:text-night-950 inline-flex items-center justify-center shadow-lg">
-                    <Icon className="w-6 h-6" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-2xl font-bold">{time}</span>
-                </div>
-                <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{body}</p>
-                <p className="mt-3 inline-flex text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-700 dark:bg-white/5 dark:text-ice-200">
-                  {aws}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {/* ONE NIGHT, scroll-driven */}
+      <div id="night">
+        <ScrollNight />
+      </div>
 
       {/* HARD PART */}
       <section className="max-w-6xl mx-auto px-4 py-16 sm:py-24 grid lg:grid-cols-2 gap-10 items-center">
@@ -345,7 +285,7 @@ export function LandingPage() {
       <section id="aws" className="relative overflow-hidden night-sky text-slate-100">
         <Starfield count={40} />
         <div className="relative max-w-6xl mx-auto px-4 py-16 sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ice-300">{tr('Built on AWS, ap-south-1', 'AWS पर बना, ap-south-1')}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ice-300">{tr('Built on AWS · ap-southeast-2', 'AWS पर बना · ap-southeast-2')}</p>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold max-w-3xl">
             {tr('AWS is the product, not a wrapper around one AI call', 'AWS ही प्रोडक्ट है, एक AI कॉल का रैपर नहीं')}
           </h2>
@@ -356,8 +296,9 @@ export function LandingPage() {
             )}
           </p>
           <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {services.map(({ icon: Icon, name, job }) => (
-              <div key={name} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 flex gap-3 hover:bg-white/[0.08] transition-colors">
+            {services.map(({ icon: Icon, name, job }, i) => (
+              <Reveal key={name} delay={(i % 3) * 90}>
+              <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-4 flex gap-3 hover:bg-white/[0.08] hover:-translate-y-0.5 transition-all">
                 <span className="h-10 w-10 rounded-xl bg-ice-400/15 text-ice-300 inline-flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
@@ -366,26 +307,34 @@ export function LandingPage() {
                   <p className="text-sm text-slate-300">{job}</p>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
-          <Link to="/app/aws" className="mt-8 min-h-[48px] px-5 rounded-2xl bg-ice-400 text-night-950 font-bold inline-flex items-center gap-2">
-            {tr('See the architecture and live health', 'आर्किटेक्चर और लाइव हेल्थ देखें')}
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/app/judge" data-testid="cta-judge" className="min-h-[48px] px-5 rounded-2xl bg-ice-400 text-night-950 font-bold inline-flex items-center gap-2 animate-pulseRing">
+              {tr('Judge mode: run a real night on AWS', 'जज मोड: AWS पर असली रात चलाएँ')}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link to="/app/aws" className="min-h-[48px] px-5 rounded-2xl border border-white/20 font-bold inline-flex items-center gap-2 hover:bg-white/10">
+              {tr('Architecture and live health', 'आर्किटेक्चर और लाइव हेल्थ')}
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* TRY IT */}
       <section className="max-w-6xl mx-auto px-4 py-16 sm:py-24">
         <SectionTitle kicker={tr('Try it', 'आज़माएँ')} title={tr('Everything is one click from here', 'सब कुछ यहाँ से एक क्लिक पर')} />
-        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {tryCards.map(({ to, icon: Icon, title, body }) => (
-            <Link key={to} to={to} className="group rounded-3xl glass p-5 hover:-translate-y-1 transition-transform">
+        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {tryCards.map(({ to, icon: Icon, title, body }, i) => (
+            <Reveal key={to} delay={(i % 3) * 100}>
+            <Link to={to} className="group block h-full rounded-3xl glass p-5 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-900/10 transition-all">
               <Icon className="w-6 h-6 text-sky-700 dark:text-ice-300" aria-hidden="true" />
               <p className="mt-3 font-bold">{title}</p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{body}</p>
               <ArrowRight className="mt-3 w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
             </Link>
+            </Reveal>
           ))}
         </div>
       </section>
