@@ -28,6 +28,7 @@ from common import config
 from common.http import json_response
 from common.obs import logger, metrics, tracer
 from common.store import Store
+from telegram import commands
 from telegram.api import TelegramClient, get_bot_token, get_webhook_secret, inline_keyboard
 from telegram.voice import parse_intent, transcribe_voice
 
@@ -98,13 +99,11 @@ def _handle_onboarding(
     step = farmer.get("onboardingStep")
     if step == "name":
         villages = store.all_villages()
-        names = ", ".join(
-            f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages
-        )
+        names = ", ".join(f"{v.get('nameHi') or v['name']} ({v['villageId']})" for v in villages)
         farmer["name"] = text.strip()
         farmer["onboardingStep"] = "village"
         store.put_farmer(farmer)
-        return f"धन्यवाद {farmer['name']} जी! कृपया अपना गाँव लिखें:\n{names}"
+        return f"धन्यवाद {farmer['name']} जी! नीचे से अपना गाँव चुनें (या नाम लिखें):\n{names}"
 
     if step == "village":
         villages = store.all_villages()
@@ -129,8 +128,8 @@ def _handle_onboarding(
         farmer["onboardingStep"] = "neighbour"
         store.put_farmer(farmer)
         return (
-            "सिंचाई न कर पाने पर मदद के लिए अपने पड़ोसी किसान का नाम या ID लिखें "
-            "(यदि नहीं जोड़ना है तो 'नहीं' लिखें):"
+            "सिंचाई न कर पाने पर मदद के लिए अपने पड़ोसी का ID लिखें, या 'नहीं' लिखें। "
+            "बाद में /invite से पड़ोसी को लिंक भेज सकते हैं।"
         )
 
     if step == "neighbour":
@@ -160,7 +159,8 @@ def _handle_onboarding(
         store.put_farmer(farmer)
         return (
             "आपका पंजीकरण पूरा हो गया है ✅\n"
-            "अब हर शाम 5:30 बजे आपको खेत के पाले की सूचना मिलेगी।"
+            "अब हर शाम 5:30 बजे आपको खेत के पाले की सूचना मिलेगी।\n\n"
+            "/aaj — अभी आज रात का खतरा · /invite — पड़ोसी को सहायक बनाएँ · /madad — मदद"
         )
 
     return "आपका पंजीकरण पहले से पूरा है। नया पंजीकरण करने के लिए /start लिखें।"
@@ -202,6 +202,41 @@ def _apply_answer(
     metrics.add_metric(name="RepliesReceived", unit=MetricUnit.Count, value=1)
 
 
+def _onboarding_markup(farmer: dict[str, Any] | None, store: Store) -> dict[str, Any] | None:
+    step = (farmer or {}).get("onboardingStep")
+    if step == "village":
+        return commands.village_keyboard(store.all_villages())
+    if step == "consent":
+        return commands.CONSENT_KEYBOARD
+    return None
+
+
+def _run_onboarding_step(
+    farmer: dict[str, Any], text: str, chat_id: str, store: Store, telegram: TelegramClient
+) -> dict[str, Any]:
+    step = farmer.get("onboardingStep")
+    reply_text = _handle_onboarding(farmer, text, store)
+    updated = store.farmer_by_chat(chat_id) or farmer
+    telegram.send_message(chat_id, reply_text, reply_markup=_onboarding_markup(updated, store))
+    if step == "consent" and updated.get("onboardingStep") == "done":
+        commands.link_invited_neighbour(updated, store, telegram)
+    return {"handled": "onboarding_step", "step": step}
+
+
+def _onboarding_button(
+    data: str, chat_id: Any, cq_id: str, store: Store, telegram: TelegramClient
+) -> dict[str, Any]:
+    farmer = store.farmer_by_chat(str(chat_id))
+    kind, value = data.split(":", 1)
+    expected = "village" if kind == "v" else "consent"
+    if not farmer or farmer.get("onboardingStep") != expected:
+        telegram.answer_callback_query(cq_id, "यह बटन अब मान्य नहीं है।")
+        return {"handled": "stale_onboarding_button"}
+    telegram.answer_callback_query(cq_id, "✅")
+    text = value if kind == "v" else ("हाँ" if value == "yes" else "नहीं")
+    return _run_onboarding_step(farmer, text, str(chat_id), store, telegram)
+
+
 def _handle_callback_query(
     cq: dict[str, Any],
     store: Store,
@@ -213,6 +248,11 @@ def _handle_callback_query(
     chat_id = (cq.get("message") or {}).get("chat", {}).get("id") or (cq.get("from") or {}).get(
         "id"
     )
+
+    if data.startswith(("v:", "c:")):
+        return _onboarding_button(data, chat_id, cq_id, store, telegram)
+    if data.startswith("h:"):
+        return commands.handle_helper(data, chat_id, store, telegram, cq_id)
 
     if ":" not in data:
         telegram.answer_callback_query(cq_id, "अमान्य बटन।")
@@ -297,9 +337,7 @@ def _handle_voice_message(
         try:
             audio_bytes = telegram.download_file(str(voice["file_id"]))
             s3_client = s3 or boto3.client("s3", region_name=store.settings.region)
-            tr_client = transcribe or boto3.client(
-                "transcribe", region_name=store.settings.region
-            )
+            tr_client = transcribe or boto3.client("transcribe", region_name=store.settings.region)
             transcript = transcribe_voice(
                 audio_bytes,
                 farmer_id=farmer["farmerId"],
@@ -372,21 +410,28 @@ def _handle_message(
 
     if text.startswith("/start"):
         farmer_id = farmer["farmerId"] if farmer else f"tg-{chat_id}"
-        store.put_farmer(
-            {
-                "farmerId": farmer_id,
-                "telegramChatId": chat_id,
-                "lang": "hi",
-                "active": False,
-                "onboardingStep": "name",
-                "demo": False,
-            }
-        )
+        record: dict[str, Any] = {
+            "farmerId": farmer_id,
+            "telegramChatId": chat_id,
+            "lang": "hi",
+            "active": False,
+            "onboardingStep": "name",
+            "demo": False,
+        }
+        payload = text.split(maxsplit=1)[1] if " " in text else ""
+        if payload.startswith("nb_") and payload[3:] != farmer_id:
+            record["invitedBy"] = payload[3:]
+        store.put_farmer(record)
         telegram.send_message(
             chat_id,
             "नमस्ते! पाला पहरेदार में आपका स्वागत है 🌾\nकृपया अपना पूरा नाम लिखें:",
         )
         return {"handled": "onboarding_start", "farmerId": farmer_id}
+
+    lowered_cmd = text.lower().split("@")[0]
+    if lowered_cmd in commands.HELP_WORDS:
+        telegram.send_message(chat_id, commands.HELP_TEXT)
+        return {"handled": "help"}
 
     if farmer and farmer.get("onboardingStep") in (
         "name",
@@ -395,9 +440,29 @@ def _handle_message(
         "neighbour",
         "consent",
     ):
-        reply_text = _handle_onboarding(farmer, text, store)
-        telegram.send_message(chat_id, reply_text)
-        return {"handled": "onboarding_step", "step": farmer.get("onboardingStep")}
+        return _run_onboarding_step(farmer, text, chat_id, store, telegram)
+
+    if farmer and lowered_cmd in commands.TODAY_WORDS:
+        telegram.send_message(chat_id, commands.risk_now(farmer, store))
+        return {"handled": "risk_now"}
+
+    if farmer and lowered_cmd == "/stop":
+        farmer["active"] = False
+        store.put_farmer(farmer)
+        telegram.send_message(
+            chat_id, "ठीक है, शाम की चेतावनी बंद कर दी गई है। फिर शुरू करने के लिए /start लिखें।"
+        )
+        return {"handled": "stopped"}
+
+    if farmer and lowered_cmd == "/invite":
+        username = telegram.get_me().get("result", {}).get("username", "")
+        link = commands.invite_link(username, farmer["farmerId"])
+        telegram.send_message(
+            chat_id,
+            "यह लिंक अपने पड़ोसी को भेजें। वह जुड़ते ही आपका सहायक बन जाएगा, "
+            f"और आप सिंचाई न कर पाएं तो उसे संदेश जाएगा:\n{link}",
+        )
+        return {"handled": "invite"}
 
     if msg.get("voice"):
         return _handle_voice_message(
@@ -440,7 +505,8 @@ def _handle_message(
 
     telegram.send_message(
         chat_id,
-        "पाला पहरेदार: नया पंजीकरण करने के लिए /start लिखें, या चेतावनी संदेश के बटन दबाएं।",
+        "पाला पहरेदार: /aaj से आज रात का खतरा देखें, /madad से सब विकल्प, "
+        "या चेतावनी संदेश के बटन दबाएं। नया पंजीकरण: /start",
     )
     return {"handled": "message_help"}
 

@@ -138,6 +138,12 @@ TOKEN=$("${AWS[@]}" ssm get-parameter --name /paala/telegram/token --with-decryp
 SECRET=$("${AWS[@]}" ssm get-parameter --name /paala/telegram/webhook-secret --with-decryption --query Parameter.Value --output text)
 HOOK=$(curl -s "https://api.telegram.org/bot$TOKEN/setWebhook" -d url="$API_URL/telegram" \
   -d secret_token="$SECRET" -d drop_pending_updates=true | jq -r '.ok')
+CMDS=$(cd "$ROOT/backend/src" && "$PY" -c "import json; from telegram.commands import BOT_COMMANDS; print(json.dumps(BOT_COMMANDS, ensure_ascii=False))" 2>/dev/null || true)
+if [ -n "$CMDS" ]; then
+  curl -s "https://api.telegram.org/bot$TOKEN/setMyCommands" -H 'Content-Type: application/json' \
+    -d "{\"commands\": $CMDS}" | jq -e '.ok' >/dev/null && ok "bot menu set (/aaj /madad /invite /stop /start)" \
+    || warn "setMyCommands failed"
+fi
 unset TOKEN SECRET
 [ "$HOOK" = "true" ] && ok "webhook set to $API_URL/telegram" || warn "setWebhook failed; check the bot token"
 HEALTH=$(curl -s "$API_URL/health" || true)
