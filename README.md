@@ -116,6 +116,7 @@ Claude was used for planning, code and docs in this repo, and its commits carry 
 |---|---|
 | [docs/PLAN.md](docs/PLAN.md) | Scope, hour-by-hour plan, roles, definition of done |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Diagram, services and why, data model, frost rule, guardrails |
+| [docs/TESTING.md](docs/TESTING.md) | Manual test plan for the bot, web app and video shots |
 | [docs/DEPLOY_ACCESS.md](docs/DEPLOY_ACCESS.md) | One-command deploy, and how to give Claude access |
 | [docs/AWS_SETUP.md](docs/AWS_SETUP.md) | Every AWS setup step, in order |
 | [docs/SCORING.md](docs/SCORING.md) | Checklist to score top on every judging criterion |
