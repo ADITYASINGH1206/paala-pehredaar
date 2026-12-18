@@ -58,6 +58,13 @@ export default {
           '100%': { boxShadow: '0 0 0 14px rgba(108,199,245,0)' },
         },
         dash: { to: { strokeDashoffset: '-24' } },
+        stamp: {
+          '0%': { opacity: '0', transform: 'scale(1.8) rotate(-14deg)' },
+          '60%': { opacity: '1', transform: 'scale(0.94) rotate(-5deg)' },
+          '100%': { opacity: '1', transform: 'scale(1) rotate(-6deg)' },
+        },
+        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+        fill: { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
       },
       animation: {
         twinkle: 'twinkle 3s ease-in-out infinite',
@@ -67,6 +74,8 @@ export default {
         rise: 'rise 0.6s ease-out both',
         pulseRing: 'pulseRing 1.8s ease-out infinite',
         dash: 'dash 1.2s linear infinite',
+        stamp: 'stamp 0.45s cubic-bezier(.2,.9,.3,1.3) both',
+        shimmer: 'shimmer 2.2s linear infinite',
       },
     },
   },
