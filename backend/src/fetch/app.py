@@ -322,7 +322,9 @@ def handler(
     http_get: HttpGetFn | None = None,
 ) -> dict[str, Any]:
     farmer, date_str = event["farmer"], event["date"]
-    demo_mode = os.environ.get("DEMO_NIGHT", "").strip().lower()
+    # Farmer-level demoNight lets Judge mode run a fixed cold night on the live stack
+    # without changing the forecast for anyone else.
+    demo_mode = str(farmer.get("demoNight") or os.environ.get("DEMO_NIGHT", "")).strip().lower()
     if demo_mode in DEMO_NIGHTS:
         return _demo_forecast(farmer, date_str, demo_mode)
 

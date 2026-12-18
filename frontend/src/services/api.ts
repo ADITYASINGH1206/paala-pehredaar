@@ -241,3 +241,47 @@ export async function acknowledgeEscalation(
     };
   }
 }
+
+// ---------- Judge mode: a real run on the deployed stack ----------
+
+export interface JudgeStep {
+  state: string;
+  enteredAt?: string;
+  exitedAt?: string;
+  result?: Record<string, unknown>;
+}
+
+export interface JudgeRun {
+  name: string;
+  executionArn: string;
+  status: 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'TIMED_OUT' | 'ABORTED' | string;
+  startedAt: string;
+  waitingForReply: boolean;
+  steps: JudgeStep[];
+  consoleUrl?: string;
+}
+
+async function judgeFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!isApiConfigured) throw new Error('API not configured');
+  const res = await fetch(`${env.apiUrl}${path}`, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+  });
+  const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+  return body;
+}
+
+export const startJudgeRun = () =>
+  judgeFetch<{ name: string; executionArn: string; replyTimeoutSeconds: number }>('/judge/runs', {
+    method: 'POST',
+  });
+
+export const getJudgeRun = (name: string) =>
+  judgeFetch<JudgeRun>(`/judge/runs/${encodeURIComponent(name)}`);
+
+export const replyJudgeRun = (name: string, answer: 'irrigated' | 'cant') =>
+  judgeFetch<{ answer: string }>(`/judge/runs/${encodeURIComponent(name)}/reply`, {
+    method: 'POST',
+    body: JSON.stringify({ answer }),
+  });
