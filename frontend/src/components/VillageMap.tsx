@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapPin, Search } from 'lucide-react';
 import { env, isLocationConfigured } from '../config/env';
@@ -18,6 +19,9 @@ const PIN_COLOR: Record<RiskLevel, string> = {
   WATCH: '#D97706',
   NONE: '#15803D',
 };
+
+// Vite moves the bundled code, so the worker file must be given explicitly (the default URL 404s).
+maplibregl.setWorkerUrl(workerUrl);
 
 /** No tiles without Amazon Location: an empty style lets the themed container show through. */
 const FALLBACK_STYLE: maplibregl.StyleSpecification = {

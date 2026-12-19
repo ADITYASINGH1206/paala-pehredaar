@@ -27,11 +27,35 @@ describe('RiskCard (#18)', () => {
 
       const freshness = screen.getByTestId(`freshness-${v.villageId}`);
       expect(freshness).toHaveTextContent('14:00 IST');
-      expect(freshness).toHaveTextContent(`${v.gridDistanceKm.toFixed(1)} km`);
+      expect(freshness).toHaveTextContent(`${(v.gridDistanceKm as number).toFixed(1)} km`);
       expect(freshness).toHaveTextContent('अनुमान / estimate');
     }
 
     expect(screen.getByTestId('risk-card-hisar')).toHaveTextContent('-0.5 °C');
     expect(screen.getByTestId('risk-card-hisar')).toHaveTextContent('02:00 – 06:00');
+  });
+});
+
+describe('RiskCard before the 17:30 forecast has run', () => {
+  it('renders with null values from the API instead of crashing', () => {
+    const empty = {
+      ...SEEDED_VILLAGES_FALLBACK[0],
+      risk: 'NONE' as const,
+      minTempC: null,
+      adjMinTempC: null,
+      soilMinC: null,
+      cloudMeanPct: null,
+      windMeanMs: null,
+      gridDistanceKm: null,
+      forecastIssuedAt: '',
+      hoursAtRisk: [],
+      hasForecast: false,
+    };
+    render(
+      <LanguageProvider>
+        <RiskCard village={empty} />
+      </LanguageProvider>,
+    );
+    expect(screen.getByTestId(`freshness-${empty.villageId}`)).toHaveTextContent('—');
   });
 });

@@ -12,11 +12,12 @@ export interface VillageRisk {
   minTempC: number | null;
   adjMinTempC: number | null;
   soilMinC: number | null;
-  cloudMeanPct: number;
-  windMeanMs: number;
+  /** null until the 17:30 run has produced a forecast for the village */
+  cloudMeanPct: number | null;
+  windMeanMs: number | null;
   hoursAtRisk: string[];
   forecastIssuedAt: string;
-  gridDistanceKm: number;
+  gridDistanceKm: number | null;
   reason: string;
   lastUpdated?: string;
   /** false when the 17:30 run has not produced a forecast for this village yet */

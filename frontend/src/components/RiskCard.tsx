@@ -41,7 +41,7 @@ function formatOffset(offsetC: number): string {
   return `${sign}${offsetC.toFixed(1)} °C`;
 }
 
-function formatIssuedTime(iso: string): string {
+function formatIssuedTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const match = iso.match(/T(\d{2}:\d{2})/);
   return match ? `${match[1]} IST` : iso;
@@ -155,7 +155,8 @@ export function RiskCard({ village, selected = false, onSelect }: RiskCardProps)
           <Compass className="w-3.5 h-3.5 text-slate-400 shrink-0 dark:text-slate-500" aria-hidden="true" />
           <span>
             {t.freshnessPrefix}: <strong>{formatIssuedTime(village.forecastIssuedAt)}</strong> ·{' '}
-            <strong>{village.gridDistanceKm.toFixed(1)} km</strong> ({t.gridDistanceUnit})
+            <strong>{typeof village.gridDistanceKm === 'number' ? `${village.gridDistanceKm.toFixed(1)} km` : '—'}</strong>{' '}
+            ({t.gridDistanceUnit})
           </span>
         </span>
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold dark:bg-white/10 dark:text-slate-200">

@@ -1,5 +1,6 @@
 import { Cloud, Gavel, History, MapPin, ShieldCheck, Smartphone } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './ErrorBoundary';
 import { ApiStatusPill } from './ApiStatus';
 import { useLanguage } from '../i18n/useLanguage';
 import { useTr } from '../i18n/useTr';
@@ -58,7 +59,9 @@ export function Layout() {
 
       <main className="relative flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7">
         <div key={location.pathname} className="animate-rise">
-          <Outlet />
+          <ErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
 
