@@ -95,9 +95,9 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Frost-night state machine, 17:30 / 07:00 schedules | Built, deployed |
 | Forecast fetch, frost rule, Bedrock wording, Polly voice | Built, deployed |
 | Telegram bot: buttons, escalation with Cedar, morning calibration, Hindi voice replies | Built, deployed |
-| Bot commands (`/aaj`, `/invite`, `/lang`, `/madad`, `/stop`), Hindi / English choice, button onboarding, neighbour "I'll help" | Built, not yet deployed |
-| Judge mode: one real run on the deployed stack from the browser | Built, not yet deployed |
-| Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built |
+| Bot commands (`/aaj`, `/invite`, `/lang`, `/madad`, `/stop`), Hindi / English choice, button onboarding, neighbour "I'll help" | Built, deployed (ap-southeast-2) |
+| Judge mode: one real run on the deployed stack from the browser | Built, deployed (ap-southeast-2) |
+| Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built (Amplify URL added at submission) |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
 | Amplify URL, demo video, field run | Added at submission |
 
