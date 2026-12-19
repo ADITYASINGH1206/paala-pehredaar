@@ -1,0 +1,23 @@
+## 01_hook (0:00-0:14)
+One clear winter night can wipe out a potato and mustard season. A light irrigation before ten at night saves the crop, but only if the farmer knows it is coming. Our example farmer, Balwinder, has four acres near Hisar, Haryana.
+
+## 02_hard_part (0:14-0:30)
+Forecasts are a grid several kilometres wide, and his low field runs colder than the grid around it. So Paala Pehredaar, the frost guard, decides in plain code, and learns each village's cold spots from the farmers' own morning answers. AI only finds the words.
+
+## 03_judge (0:30-1:00)
+This is live on AWS. Judge mode starts a real Step Functions run. Lambda fetches the forecast, and a rule decides: frost, minus point eight degrees. Bedrock rewords the advice in Hindi behind a Guardrail. Amazon Polly speaks it. Then the run waits for Balwinder. He taps, I can't. Cedar decides what his neighbour may see, and the night is recorded.
+
+## 04_phones (1:00-1:30)
+Here it is on two real phones. At five thirty, Balwinder gets a Hindi voice note and two buttons. He cannot irrigate tonight. His neighbour gets an alert with only the village and the risk, nothing about his history. He taps, I will help, and Balwinder is told who is coming.
+
+## 05_console (1:30-2:00)
+Behind it, AWS carries the logic. This Step Functions execution is paused, waiting for his reply, then moves to Escalate. Cedar allows the alert and denies his history. EventBridge Scheduler starts every run in Indian time. CloudWatch shows the night, and the whole stack deploys from one template.
+
+## 06_morning (2:00-2:15)
+At seven in the morning he is asked, did you see frost? His answer moves his village's offset, half a degree at a time, so tomorrow's warning is better.
+
+## 07_replay (2:15-2:30)
+No login needed. Replay the real frost night of January sixteenth, twenty twenty-three, with the forecasts as they were issued that day.
+
+## 08_close (2:30-2:50)
+Twelve AWS services, about thirty-three paise per farmer on a frost night. Built to be cheap enough for every village. This is an estimate, not an official weather advisory. By Aditya, Sharad and Aditya Raj, for Winter Hacks.

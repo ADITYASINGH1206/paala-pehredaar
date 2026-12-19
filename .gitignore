@@ -23,3 +23,6 @@ dist/
 
 # Short-lived AWS session for deploys (docs/DEPLOY_ACCESS.md)
 .aws-session.env
+
+# demo video working files (large)
+video-work/
