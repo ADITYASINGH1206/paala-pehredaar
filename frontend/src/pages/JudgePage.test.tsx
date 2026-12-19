@@ -10,6 +10,7 @@ vi.mock('../config/env', () => ({
 }));
 
 import { Providers } from '../App';
+import { keepAudioLinks } from '../services/api';
 import { JudgePage } from './JudgePage';
 
 const steps = [
@@ -48,5 +49,21 @@ describe('Judge mode', () => {
     });
     expect(calls).toContain('POST https://api.test/judge/runs');
     expect(calls).toContain('POST https://api.test/judge/runs/judge-2026-12-18-1/reply');
+  });
+});
+
+describe('keepAudioLinks', () => {
+  const step = (url: string) => ({ state: 'SpeakMessage', result: { audioKey: 'a/1.mp3', audioUrl: url } });
+  const run = (url: string) =>
+    ({ name: 'n', executionArn: 'x', status: 'RUNNING', startedAt: '', waitingForReply: false, steps: [step(url)] }) as never;
+
+  it('keeps the first presigned link while the audio file is the same', () => {
+    const merged = keepAudioLinks(run('https://s3/first?sig=1'), run('https://s3/first?sig=2'));
+    expect((merged.steps[0].result as { audioUrl: string }).audioUrl).toBe('https://s3/first?sig=1');
+  });
+
+  it('takes the new link when there was no previous run', () => {
+    const merged = keepAudioLinks(null, run('https://s3/x?sig=9'));
+    expect((merged.steps[0].result as { audioUrl: string }).audioUrl).toBe('https://s3/x?sig=9');
   });
 });

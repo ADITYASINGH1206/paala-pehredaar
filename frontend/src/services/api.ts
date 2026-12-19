@@ -285,3 +285,20 @@ export const replyJudgeRun = (name: string, answer: 'irrigated' | 'cant') =>
     method: 'POST',
     body: JSON.stringify({ answer }),
   });
+
+/** Every poll returns a fresh presigned audio link; keep the first so the player is not reloaded. */
+export function keepAudioLinks(prev: JudgeRun | null, next: JudgeRun): JudgeRun {
+  if (!prev) return next;
+  const old = new Map(prev.steps.map((s) => [s.state, s.result as Record<string, unknown> | undefined]));
+  return {
+    ...next,
+    steps: next.steps.map((s) => {
+      const before = old.get(s.state);
+      const now = s.result as Record<string, unknown> | undefined;
+      if (before?.audioUrl && now?.audioUrl && before.audioKey === now.audioKey) {
+        return { ...s, result: { ...now, audioUrl: before.audioUrl } };
+      }
+      return s;
+    }),
+  };
+}

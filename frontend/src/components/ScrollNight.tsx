@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { BellRing, Droplets, Moon as MoonIcon, Snowflake, Sprout, Sunrise, Volume2 } from 'lucide-react';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useTr } from '../i18n/useTr';
@@ -25,10 +25,10 @@ function clock(m: number) {
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
-function Field({ frost, watered, label, sub }: { frost: number; watered: boolean; label: string; sub: string }) {
+const Field = memo(function Field({ frost, watered, label, sub }: { frost: number; watered: boolean; label: string; sub: string }) {
   const plants = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: 14 + (i % 11) * 26, y: i < 11 ? 70 : 104 })), []);
   return (
-    <figure className="rounded-3xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+    <figure className="rounded-3xl border border-white/10 bg-white/[0.06] p-3">
       <svg viewBox="0 0 300 140" className="w-full" aria-hidden="true">
         <defs>
           <linearGradient id={`soil-${label}`} x1="0" x2="0" y1="0" y2="1">
@@ -72,7 +72,7 @@ function Field({ frost, watered, label, sub }: { frost: number; watered: boolean
       </figcaption>
     </figure>
   );
-}
+});
 
 export function ScrollNight() {
   const tr = useTr();
@@ -101,7 +101,7 @@ export function ScrollNight() {
 
   return (
     <section ref={ref} className="relative h-[460vh]" aria-label={tr('One frost night, as you scroll', 'स्क्रॉल के साथ एक पाले की रात')}>
-      <div className="sticky top-0 h-screen overflow-hidden text-white">
+      <div className="sticky top-0 h-[100svh] overflow-hidden text-white">
         <div className="absolute inset-0 night-sky" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#3b2a5a] via-[#a34d4d] to-[#f2a65a]" style={{ opacity: dusk * 0.85 }} />
         <div className="absolute inset-0 bg-gradient-to-b from-[#1e3a6e] via-[#7aa7d9] to-[#f6d8a8]" style={{ opacity: dawn * 0.8 }} />
@@ -130,7 +130,7 @@ export function ScrollNight() {
           <div className="grid lg:grid-cols-[1fr_1fr_0.9fr] gap-4 items-stretch">
             <Field frost={frost} watered label={tr('Balwinder · warned, watered', 'बलविंदर · चेतावनी मिली, सिंचाई')} sub={frost > 0.3 ? tr('safe', 'सुरक्षित') : tr('watered 17:42', 'सिंचाई 17:42')} />
             <Field frost={frost} watered={false} label={tr('A field with no warning', 'बिना चेतावनी का खेत')} sub={frost > 0.3 ? tr('frost damage', 'पाले से नुकसान') : tr('dry soil', 'सूखी मिट्टी')} />
-            <div key={current.at} className="rounded-3xl border border-white/15 bg-night-950/60 p-5 backdrop-blur-md animate-rise" data-testid="night-event">
+            <div key={current.at} className="rounded-3xl border border-white/15 bg-night-950/80 p-5 animate-rise" data-testid="night-event">
               <div className="flex items-center gap-2 text-ice-200">
                 <current.icon className="w-5 h-5" aria-hidden="true" />
                 <span className="font-display text-xl font-bold">{clock(current.at)}</span>

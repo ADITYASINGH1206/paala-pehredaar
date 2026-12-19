@@ -7,7 +7,7 @@ export function Reveal({ children, delay = 0, className = '' }: { children: Reac
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${visible ? 'opacity-100 translate-y-0 blur-0' : 'opacity-0 translate-y-6 blur-[2px]'} ${className}`}
+      className={`transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'} ${className}`}
     >
       {children}
     </div>

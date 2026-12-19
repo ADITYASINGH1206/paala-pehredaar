@@ -3,7 +3,7 @@ import { ExternalLink, Loader2, Play, RotateCcw, TimerOff } from 'lucide-react';
 import { Stamp } from '../components/Stamp';
 import { isApiConfigured } from '../config/env';
 import { useTr } from '../i18n/useTr';
-import { getJudgeRun, replyJudgeRun, startJudgeRun, type JudgeRun, type JudgeStep } from '../services/api';
+import { getJudgeRun, replyJudgeRun, startJudgeRun, keepAudioLinks, type JudgeRun, type JudgeStep } from '../services/api';
 
 type Tone = 'ok' | 'warn' | 'bad' | 'info';
 type R = Record<string, unknown>;
@@ -46,7 +46,9 @@ export function JudgePage() {
   const refresh = useCallback(async (n: string) => {
     try {
       const r = await getJudgeRun(n);
-      setRun(r);
+      // Every poll returns a freshly presigned audio link; keep the first one for each step,
+      // otherwise the <audio> element reloads and cuts the voice note off mid-play.
+      setRun((prev) => keepAudioLinks(prev, r));
       if (r.status !== 'RUNNING') stopPoll();
     } catch (e) {
       setError((e as Error).message);
@@ -54,10 +56,13 @@ export function JudgePage() {
   }, []);
 
   useEffect(() => () => stopPoll(), []);
+  const ticking = Boolean(startedAt) && (!run || run.status === 'RUNNING');
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 500);
+    if (!ticking) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [ticking]);
 
   const start = async () => {
     setBusy(true);
