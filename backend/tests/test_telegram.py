@@ -333,3 +333,32 @@ def test_telegram_client_serializes_json_and_multipart_voice(monkeypatch):
     assert "multipart/form-data" in headers["Content-type"]
     assert b"OggS-bytes" in body
     assert "नमस्ते".encode() in body
+
+
+def test_webhook_returns_200_when_telegram_blocks_or_errors(store, lambda_context, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "sec-123")
+
+    class _BlockedTelegram(_FakeTelegram):
+        def send_message(self, chat_id, text, reply_markup=None):
+            raise urllib.error.HTTPError(
+                "https://api.telegram.org/botx/sendMessage",
+                403,
+                "Forbidden: bot was blocked by the user",
+                hdrs=None,
+                fp=None,
+            )
+
+    resp = webhook.handler(
+        {
+            "headers": {"X-Telegram-Bot-Api-Secret-Token": "sec-123"},
+            "body": json.dumps(
+                {"update_id": 99123, "message": {"chat": {"id": 42}, "text": "/madad"}}
+            ),
+        },
+        lambda_context,
+        store=store,
+        sfn=_FakeSfn(),
+        telegram_client=_BlockedTelegram(),
+    )
+    assert resp["statusCode"] == 200
+    assert json.loads(resp["body"])["handled"] == "telegram_send_failed"

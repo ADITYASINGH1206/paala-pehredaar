@@ -13,6 +13,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -689,14 +690,21 @@ def handler(
     sfn_client = sfn or boto3.client("stepfunctions", region_name=store.settings.region)
     tg_client = telegram_client or TelegramClient(get_bot_token(ssm_client=ssm_client))
 
-    result = process_update(
-        update,
-        store=store,
-        sfn=sfn_client,
-        telegram=tg_client,
-        context=context,
-        s3=s3,
-        transcribe=transcribe,
-        lambda_client=lambda_client,
-    )
+    try:
+        result = process_update(
+            update,
+            store=store,
+            sfn=sfn_client,
+            telegram=tg_client,
+            context=context,
+            s3=s3,
+            transcribe=transcribe,
+            lambda_client=lambda_client,
+        )
+    except urllib.error.URLError as exc:
+        logger.warning(
+            "telegram API error during webhook; acknowledging 200 to prevent retries",
+            extra={"error": str(exc)},
+        )
+        return json_response(200, {"ok": True, "handled": "telegram_send_failed"})
     return json_response(200, {"ok": True, **result})
