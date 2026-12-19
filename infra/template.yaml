@@ -338,6 +338,7 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref NightsTable }
         - DynamoDBCrudPolicy: { TableName: !Ref VillagesTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref TokensTable }
         - DynamoDBReadPolicy: { TableName: !Ref FarmersTable }
         - SSMParameterReadPolicy: { ParameterName: paala/* }
 
