@@ -40,7 +40,7 @@ The API links above are public and need no login. The web app is the same repo's
 ## What it does
 
 1. **5:30 PM IST.** A Hindi voice note and text on Telegram say whether tonight is a frost night for the farmer's field, when the forecast was issued, and that it is an estimate (अनुमान).
-2. **His reply.** Two buttons: सिंचाई कर दी (irrigated) or नहीं कर सकता (can't). A spoken Hindi reply works too.
+2. **His reply.** Two buttons: सिंचाई कर दी (irrigated) or नहीं कर सकता (can't). A spoken Hindi reply is built too, but see the limits table: our AWS account's organisation policy blocks Transcribe, so buttons are the tested path.
 3. **Escalation.** On "can't", or after 45 minutes of silence, a neighbour or KVK volunteer is alerted. Cedar policies limit what they see to tonight's alert and the village.
 4. **7 AM IST.** Every farmer is asked "पाला दिखा?". The answers move that village's frost threshold in 0.5 °C steps, clamped to ±3 °C.
 5. **Replay.** A no-login page replays a real January 2023 Haryana frost night using the forecasts as issued then.
@@ -95,7 +95,8 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | SAM stack, DynamoDB, seed data, CI | Built, deployed (ap-southeast-2) |
 | Frost-night state machine, 17:30 / 07:00 schedules | Built, deployed |
 | Forecast fetch, frost rule, Bedrock wording, Polly voice | Built, deployed |
-| Telegram bot: buttons, escalation with Cedar, morning calibration, Hindi voice replies | Built, deployed |
+| Telegram bot: sign-up, commands, Hindi / English, buttons, Polly voice note, escalation with Cedar, morning check | Built, deployed, tested on Telegram |
+| Spoken Hindi replies (Transcribe hi-IN) | Code built; **blocked in our AWS account by an organisation policy, so not demonstrated**. Buttons are the reply path |
 | Bot commands (`/aaj`, `/invite`, `/lang`, `/madad`, `/stop`), Hindi / English choice, button onboarding, neighbour "I'll help" | Built, deployed (ap-southeast-2) |
 | Judge mode: one real run on the deployed stack from the browser | Built, deployed (ap-southeast-2) |
 | Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built, deployed ([Amplify](https://main.dxcgs0xh6jl9c.amplifyapp.com)) |
@@ -110,7 +111,7 @@ Nothing in this table is claimed as working until it appears in the demo video.
 |---|---|
 | `/start` | Sign-up: name, village (buttons), crops, neighbour, consent (buttons). Language buttons appear first; `/lang` switches later |
 | Nothing, 17:30 | Hindi voice note + text with **सिंचाई कर दी** / **नहीं कर सकता** buttons |
-| Taps a button, types, or speaks | Resumes the waiting Step Functions run (speech via Transcribe hi-IN) |
+| Taps a button or types | Resumes the waiting Step Functions run. A voice reply falls back to the buttons here, because Transcribe is blocked in our account |
 | Silent 45 min, or "can't" | Alerts the neighbour with a **मैं मदद करूँगा 🤝** button; tells the farmer who is coming |
 | Nothing, 07:00 | "पाला दिखा?" with हाँ / नहीं; the answer moves the village offset |
 | `/aaj` | Tonight's risk for his village right now (recorded decision, or a fresh check) |

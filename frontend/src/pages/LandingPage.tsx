@@ -109,7 +109,7 @@ export function LandingPage() {
     { icon: Timer, name: 'EventBridge Scheduler', job: tr('17:30 and 07:00 in Asia/Kolkata time', 'Asia/Kolkata समय में 17:30 और 07:00') },
     { icon: Brain, name: 'Bedrock Nova Lite + Guardrail', job: tr('Rewords advice simply; a number check falls back to the template', 'सलाह को सरल शब्दों में; संख्या जाँच विफल हो तो टेम्पलेट') },
     { icon: Volume2, name: 'Amazon Polly', job: tr('Hindi voice note (Kajal, hi-IN)', 'हिंदी वॉइस नोट (Kajal, hi-IN)') },
-    { icon: Mic, name: 'Amazon Transcribe', job: tr('Spoken Hindi reply into an intent', 'बोले गए हिंदी जवाब से इरादा') },
+    { icon: Mic, name: 'Amazon Transcribe', job: tr('Spoken Hindi reply into an intent (built; blocked by our account policy, so buttons are used)', 'बोले गए हिंदी जवाब से इरादा (कोड तैयार; खाते की नीति से रुका, इसलिए बटन)') },
     { icon: Lock, name: 'Cedar', job: tr('Decides exactly what a helper may see', 'तय करता है कि सहायक क्या देख सकता है') },
     { icon: Users, name: 'Amazon Cognito', job: tr('Sign-in for KVK volunteers', 'KVK स्वयंसेवकों का साइन-इन') },
     { icon: MapPin, name: 'Amazon Location', job: tr('Village map and search', 'गाँव का नक्शा और खोज') },

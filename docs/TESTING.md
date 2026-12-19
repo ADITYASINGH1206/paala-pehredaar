@@ -25,7 +25,7 @@ Each evening run is named after the farmer and date, so a second test run needs 
 | 9 | Tap **सिंचाई कर दी** | Ack message; execution in console goes to RecordNight | |
 | 10 | Run again with a new `--date`, tap **नहीं कर सकता** | Phone B gets the help alert with **मैं मदद करूँगा 🤝** | |
 | 11 | Phone B taps it | Phone A: "… जी आज रात सिंचाई में मदद के लिए आ रहे हैं" | |
-| 12 | Run again (new `--date`) and send a voice note "मैंने पानी लगा दिया" | Transcribe job in console; run resumes as irrigated | |
+| 12 | Run again (new `--date`) and send a voice note "मैंने पानी लगा दिया" | **Known: Transcribe is blocked by the account's organisation policy.** The bot answers "आवाज़ स्पष्ट समझ नहीं आई" with the buttons; tap one and the run resumes. Not shown in the video | |
 | 13 | Run again (new `--date`) and stay silent 2 minutes | Escalation fires on timeout | |
 | 14 | Trigger the morning check (`run_now.py --kind morning`) and tap हाँ | Village offset moves by −0.5 °C (DynamoDB `villages`) | |
 | 15 | `/stop` | Farmer `active=false`; the next 17:30 skips him | |
@@ -49,7 +49,6 @@ Each evening run is named after the farmer and date, so a second test run needs 
 
 - Step Functions: an execution graph paused on `SendAndWait`, then one that went through `Escalate`
 - CloudWatch dashboard `paala-night` with real metrics
-- Transcribe job list with a `hi-IN` job
 - Bedrock Guardrail `paala-guardrail`
 - DynamoDB `villages` item showing `offsetC` history
 - Budgets alarm

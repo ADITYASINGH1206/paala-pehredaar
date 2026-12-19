@@ -19,4 +19,5 @@ This list goes in the README word for word.
 | Open-Meteo rate limit or outage | Forecast cache in S3; replay from cache |
 | Loop not done by Friday night | Cut map polish; the loop is the product |
 | Transcribe misreads Hindi | Buttons stay primary; voice is extra |
+| Organisation policy on the AWS account blocks Transcribe (this happened) | Buttons are the reply path; spoken replies are built but not claimed or shown |
 | Repo history questioned | Repo created on 17 Dec; small, frequent commits |
