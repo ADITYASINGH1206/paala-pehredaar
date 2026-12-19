@@ -6,7 +6,7 @@ Weights are from our Environmental Hacks marksheet (Winter publishes the same fi
 Judge on KabadiConnect: "AWS usage is also decent" (7/10). That was a standard serverless stack around one Bedrock call. Winners put AWS inside the product's logic.
 - [ ] Step Functions `waitForTaskToken` loop with timeout and escalation branch — the product *is* this state machine
 - [ ] EventBridge Scheduler in `Asia/Kolkata` time zone
-- [ ] Polly Hindi out **and** Transcribe Hindi in
+- [ ] Polly Hindi out. Transcribe Hindi in is built but blocked by the account's organisation policy: do not claim it
 - [ ] Bedrock Nova Lite behind a Guardrail, with our number check and template fallback
 - [ ] Cedar (AWS open source) deciding escalation visibility, with a visible deny in the video
 - [ ] Cognito volunteer sign-in
@@ -14,7 +14,7 @@ Judge on KabadiConnect: "AWS usage is also decent" (7/10). That was a standard s
 - [ ] CloudWatch dashboard, alarms, X-Ray traces, Budgets alarm
 - [ ] AWS SAM CLI + Powertools (AWS open source) named correctly
 - [ ] README service table with a "without it" column
-- [ ] Video: ≥ 25 s in the AWS console — Step Functions graph paused on the wait, Transcribe job, Cedar deny, dashboard
+- [ ] Video: ≥ 25 s in the AWS console — Step Functions graph paused on the wait, Cedar deny, dashboard
 - [ ] Cost per farmer per night stated
 
 ## Idea & impact — 8 / 8
@@ -40,7 +40,7 @@ Judge on KabadiConnect: "The idea of the project is not unique" (7/8).
 
 ## Design & usability — 4 / 4
 - [ ] Farmer needs zero setup beyond pressing Start in Telegram
-- [ ] Two buttons, Hindi first; voice reply works too
+- [ ] Two buttons, Hindi first
 - [ ] Judge path: replay page with no login, one click to play the night
 - [ ] Every number shows its freshness and "estimate"
 - [ ] Mobile-first web app, 44 px touch targets, Hindi + English

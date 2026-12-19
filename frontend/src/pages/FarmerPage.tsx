@@ -129,7 +129,7 @@ export function FarmerPage() {
   const irrigated = (spoken: boolean) => {
     if (spoken) {
       push({ id: 'fv', from: 'farmer', kind: 'voice', seconds: 3, time: '17:41', caption: '"मैंने पानी लगा दिया"' });
-      addLog('17:41:10', 'Amazon Transcribe', tr('hi-IN job: "मैंने पानी लगा दिया" → intent irrigated', 'hi-IN जॉब: "मैंने पानी लगा दिया" → इरादा irrigated'));
+      addLog('17:41:10', 'Amazon Transcribe (simulated)', tr('hi-IN job: "मैंने पानी लगा दिया" → intent irrigated', 'hi-IN जॉब: "मैंने पानी लगा दिया" → इरादा irrigated'));
     } else {
       push({ id: 'fr', from: 'farmer', kind: 'text', text: 'सिंचाई कर दी ✅', time: '17:41' });
     }
@@ -343,7 +343,7 @@ export function FarmerPage() {
                 ['/lang', tr('Switch the bot between Hindi and English', 'बॉट की भाषा हिन्दी / English')],
                 ['/madad', tr('Everything the bot can do', 'बॉट क्या-क्या कर सकता है')],
                 ['/stop', tr('Stop evening alerts', 'शाम की चेतावनी बंद')],
-                ['🎙️', tr('Reply by voice in Hindi (Transcribe)', 'हिंदी में बोलकर जवाब (Transcribe)')],
+                ['🎙️', tr('Voice reply in Hindi (built; Transcribe is blocked in our AWS account, so the real bot uses buttons)', 'हिंदी में बोलकर जवाब (कोड तैयार; हमारे AWS खाते में Transcribe रुका है, असली बॉट में बटन)')],
                 ['🤝', tr('Neighbour taps "मैं मदद करूँगा"; the farmer is told who is coming', 'पड़ोसी "मैं मदद करूँगा" दबाता है; किसान को बताया जाता है')],
                 ['07:00', tr('"पाला दिखा?" with हाँ / नहीं buttons', '"पाला दिखा?" हाँ / नहीं बटन')],
               ].map(([k, v]) => (

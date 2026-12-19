@@ -90,7 +90,7 @@ python3 scripts/run_now.py --stage dev --profile paala --timeout 120      # one 
 ```
 
 - **Telegram:** send `/start` to the bot and finish onboarding. Then run `run_now.py`; the voice note and buttons should arrive.
-- **Voice reply:** hold the mic and say "मैंने पानी लगा दिया". You should see the Transcribe job in the console, and the execution continue.
+- **Voice reply:** blocked in this account (an organisation policy denies Transcribe jobs). The bot falls back to the buttons.
 - **Console:** at `/app/console`, sign in as `kvk-hisar` with the temporary password and set a new one.
 - **Step Functions console:** the execution graph should be paused on `SendAndWait`. That's the key shot for the video.
 

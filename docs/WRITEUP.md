@@ -17,7 +17,7 @@ Balwinder, 52, grows potato and mustard on 4 acres near Hisar, Haryana. He gets 
 The forecast grid is kilometres wide and low-lying fields run colder. A fixed rule decides the risk, and each village's correction is learned from the 7 AM "पाला दिखा?" answers.
 
 ## How AWS is used
-Step Functions holds one execution per farmer and waits for the reply with `waitForTaskToken`. EventBridge Scheduler triggers runs in IST. Bedrock Nova Lite rewords advice behind a Guardrail, and a number check falls back to a template. Polly speaks Hindi, Transcribe understands spoken replies, and Cedar decides what an escalation contact may see. DynamoDB, S3, API Gateway, CloudWatch and X-Ray support it, all deployed with SAM. Full table in the README.
+Step Functions holds one execution per farmer and waits for the reply with `waitForTaskToken`. EventBridge Scheduler triggers runs in IST. Bedrock Nova Lite rewords advice behind a Guardrail, and a number check falls back to a template. Polly speaks Hindi, and Cedar decides what an escalation contact may see. DynamoDB, S3, API Gateway, CloudWatch and X-Ray support it, all deployed with SAM. Spoken Hindi replies through Transcribe are built, but the organisation policy on our AWS account blocks Transcribe, so we did not demonstrate them: farmers reply with buttons. Full table in the README.
 Code decides, AI only words: Bedrock never makes the frost call.
 
 ## What works today

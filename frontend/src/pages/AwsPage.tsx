@@ -104,7 +104,7 @@ export function AwsPage() {
     { name: 'Lambda (Python 3.12, arm64)', job: tr('Forecast, rule, wording, voice, webhook, escalation, calibration', 'पूर्वानुमान, नियम, शब्द, आवाज़, वेबहुक, सहायता, सुधार'), without: tr('No compute', 'कंप्यूट नहीं'), where: 'template' },
     { name: 'Amazon Bedrock (Nova Lite) + Guardrail', job: tr('Rewords decided advice; a number check falls back to the template', 'तय सलाह के शब्द; संख्या जाँच पर टेम्पलेट'), without: tr('Plain template only', 'सिर्फ़ टेम्पलेट'), where: 'template' },
     { name: 'Amazon Polly (hi-IN)', job: tr('Hindi voice note', 'हिंदी वॉइस नोट'), without: tr('Text only', 'सिर्फ़ टेक्स्ट'), where: 'template' },
-    { name: 'Amazon Transcribe (hi-IN)', job: tr('Spoken reply into an intent', 'बोले गए जवाब से इरादा'), without: tr('Buttons only', 'सिर्फ़ बटन'), where: 'template' },
+    { name: 'Amazon Transcribe (hi-IN)', job: tr('Spoken reply into an intent (built; blocked by our account policy)', 'बोले गए जवाब से इरादा (कोड तैयार; खाते की नीति से रुका)'), without: tr('Buttons only', 'सिर्फ़ बटन'), where: 'template' },
     { name: 'Cedar (AWS open source)', job: tr('What a neighbour or volunteer may see', 'पड़ोसी या स्वयंसेवक क्या देख सकता है'), without: tr('Escalation would leak data', 'सहायता में डेटा लीक'), where: 'template' },
     { name: 'Amazon Cognito', job: tr('KVK volunteer sign-in', 'KVK स्वयंसेवक साइन-इन'), without: tr('No safe volunteer access', 'सुरक्षित पहुँच नहीं'), where: 'template', live: isCognitoConfigured },
     { name: 'Amazon Location Service', job: tr('Village map and search', 'गाँव का नक्शा और खोज'), without: tr('Farmers type coordinates', 'निर्देशांक टाइप करने पड़ते'), where: 'template', live: isLocationConfigured },
