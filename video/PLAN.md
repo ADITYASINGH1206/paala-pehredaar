@@ -1,6 +1,6 @@
 # Demo video plan (2:50)
 
-Narration is in `narration.txt`, spoken by Amazon Polly (voice Kajal), made with `scripts/make_voiceover.sh`.
+Narration is in `narration.txt`, spoken by Amazon Polly (voice Matthew), made with `scripts/make_voiceover.sh`.
 Rule: every claim in the narration must be on screen. Cut a line if its shot fails.
 
 | Time | Scene | Picture | Source |

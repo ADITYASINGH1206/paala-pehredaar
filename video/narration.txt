@@ -1,23 +1,29 @@
-## 01_hook (0:00-0:14)
-One clear winter night can wipe out a potato and mustard season. A light irrigation before ten at night saves the crop, but only if the farmer knows it is coming. Our example farmer, Balwinder, has four acres near Hisar, Haryana.
+## 01_meet
+This is Balwinder. Potato and mustard, four acres near Hisar, in Haryana. In winter, one clear, still night below two degrees can burn his crop by morning.
 
-## 02_hard_part (0:14-0:30)
-Forecasts are a grid several kilometres wide, and his low field runs colder than the grid around it. So Paala Pehredaar, the frost guard, decides in plain code, and learns each village's cold spots from the farmers' own morning answers. AI only finds the words.
+## 02_fix
+The fix is cheap: a light irrigation before ten at night, because wet soil holds heat. He just has to know that evening.
 
-## 03_judge (0:30-1:00)
-This is live on AWS. Judge mode starts a real Step Functions run. Lambda fetches the forecast, and a rule decides: frost, minus point eight degrees. Bedrock rewords the advice in Hindi behind a Guardrail. Amazon Polly speaks it. Then the run waits for Balwinder. He taps, I can't. Cedar decides what his neighbour may see, and the night is recorded.
+## 03_why
+But his warning is a number on an English app, for a grid many kilometres wide. It doesn't speak Hindi, it doesn't know his low field, and no one checks if he acted.
 
-## 04_phones (1:00-1:30)
-Here it is on two real phones. At five thirty, Balwinder gets a Hindi voice note and two buttons. He cannot irrigate tonight. His neighbour gets an alert with only the village and the risk, nothing about his history. He taps, I will help, and Balwinder is told who is coming.
+## 04_guard
+Paala Pehredaar, the frost guard, fixes that. Plain, tested code makes the frost call, and learns each village's cold spots from the farmers' own answers. AI only finds the words.
 
-## 05_console (1:30-2:00)
-Behind it, AWS carries the logic. This Step Functions execution is paused, waiting for his reply, then moves to Escalate. Cedar allows the alert and denies his history. EventBridge Scheduler starts every run in Indian time. CloudWatch shows the night, and the whole stack deploys from one template.
+## 05_judge
+This is live on AWS. Judge mode starts a real Step Functions run. Lambda fetches the forecast, and the rule decides: frost, zero point eight degrees. Bedrock words it in Hindi behind a Guardrail, and Polly speaks it. Then the run waits for Balwinder. He taps, I can't. Cedar decides what his neighbour may see, and the night is recorded.
 
-## 06_morning (2:00-2:15)
-At seven in the morning he is asked, did you see frost? His answer moves his village's offset, half a degree at a time, so tomorrow's warning is better.
+## 06_phones
+Here it is on two real phones. Balwinder gets a Hindi voice note and two buttons. He can't irrigate tonight. His neighbour gets an alert with only the village and the risk, nothing about his history. He taps, I'll help, and Balwinder is told who is coming.
 
-## 07_replay (2:15-2:30)
-No login needed. Replay the real frost night of January sixteenth, twenty twenty-three, with the forecasts as they were issued that day.
+## 07_console
+Behind it, AWS carries the logic. This Step Functions execution waits for his reply, then moves to Escalate. Cedar allows the alert, and nothing more. EventBridge Scheduler starts each run in Indian time, and CloudWatch shows the night. The whole stack is one SAM template.
 
-## 08_close (2:30-2:50)
-Twelve AWS services, about thirty-three paise per farmer on a frost night. Built to be cheap enough for every village. This is an estimate, not an official weather advisory. By Aditya, Sharad and Aditya Raj, for Winter Hacks.
+## 08_morning
+At seven the next morning, he's asked: did you see frost? His answer moves his village's offset by half a degree, so tomorrow's warning is better.
+
+## 09_replay
+No login needed: replay the real frost night of January sixteenth, twenty twenty-three, with the forecasts issued that day.
+
+## 10_close
+About thirty-three paise per farmer on a frost night, cheap enough for every village. It's an estimate, not an official advisory. Built by Aditya, Sharad and Aditya Raj, for Winter Hacks.
