@@ -39,9 +39,7 @@ TRANSCRIPT_CASES = [
 
 
 @pytest.mark.parametrize(("transcript", "context_kind", "expected"), TRANSCRIPT_CASES)
-def test_parse_intent_across_hindi_and_hinglish_transcripts(
-    transcript, context_kind, expected
-):
+def test_parse_intent_across_hindi_and_hinglish_transcripts(transcript, context_kind, expected):
     assert parse_intent(transcript, context_kind=context_kind) == expected
 
 
@@ -403,4 +401,3 @@ def test_webhook_async_voice_task_runs_transcribe_and_resumes(store, lambda_cont
         assert len(sfn.resumed) == 1
         assert sfn.resumed[0]["taskToken"] == "sfn-voice-tok-2"
         assert store.claim_token(token_id) is None
-

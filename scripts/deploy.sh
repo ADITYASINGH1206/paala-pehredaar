@@ -138,12 +138,17 @@ TOKEN=$("${AWS[@]}" ssm get-parameter --name /paala/telegram/token --with-decryp
 SECRET=$("${AWS[@]}" ssm get-parameter --name /paala/telegram/webhook-secret --with-decryption --query Parameter.Value --output text)
 HOOK=$(curl -s "https://api.telegram.org/bot$TOKEN/setWebhook" -d url="$API_URL/telegram" \
   -d secret_token="$SECRET" -d drop_pending_updates=true | jq -r '.ok')
-CMDS=$(cd "$ROOT/backend/src" && "$PY" -c "import json; from telegram.commands import BOT_COMMANDS; print(json.dumps(BOT_COMMANDS, ensure_ascii=False))" 2>/dev/null || true)
-if [ -n "$CMDS" ]; then
-  curl -s "https://api.telegram.org/bot$TOKEN/setMyCommands" -H 'Content-Type: application/json' \
-    -d "{\"commands\": $CMDS}" | jq -e '.ok' >/dev/null && ok "bot menu set (/aaj /madad /invite /stop /start)" \
-    || warn "setMyCommands failed"
-fi
+menu() { # menu <language-code or empty> ; prints the JSON body for setMyCommands
+  (cd "$ROOT/backend/src" && "$PY" -c "import json,sys; from telegram.i18n import bot_commands; l=sys.argv[1]; b={'commands': bot_commands(l or 'hi')}; b.update({'language_code': l} if l else {}); print(json.dumps(b, ensure_ascii=False))" "$1" 2>/dev/null || true)
+}
+MENU_OK=1
+for L in "" en; do
+  BODY=$(menu "$L")
+  [ -n "$BODY" ] && curl -s "https://api.telegram.org/bot$TOKEN/setMyCommands" -H 'Content-Type: application/json' \
+    -d "$BODY" | jq -e '.ok' >/dev/null || MENU_OK=0
+done
+[ "$MENU_OK" = 1 ] && ok "bot menu set in Hindi and English (/aaj /madad /invite /lang /stop /start)" \
+  || warn "setMyCommands failed"
 unset TOKEN SECRET
 [ "$HOOK" = "true" ] && ok "webhook set to $API_URL/telegram" || warn "setWebhook failed; check the bot token"
 HEALTH=$(curl -s "$API_URL/health" || true)

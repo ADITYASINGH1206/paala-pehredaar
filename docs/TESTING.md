@@ -17,6 +17,10 @@ Each evening run is named after the farmer and date, so a second test run needs 
 | 5 | `/madad` | Full help text | |
 | 6 | `/aaj` | Tonight's risk with temperature, hours and "अनुमान" | |
 | 7 | `/invite`, open the link on phone B, sign up | Phone A: "… जी अब आपके सहायक हैं" | |
+| L1 | Phone A: `/lang`, tap English | "Language set to English ✅"; `/madad` and `/aaj` now in English | |
+| L2 | Run step 8 again with a new `--date` while A is on English | English text and English buttons ("I irrigated ✅" / "I can't ❌"), no voice note | |
+| L3 | Tap "I can't ❌" with phone B on English | Phone B gets "Help request · …" with an "I will help 🤝" button | |
+| L4 | `/lang`, tap हिन्दी | Back to Hindi, with the Hindi voice note on the next run | |
 | 8 | `python3 scripts/run_now.py --stage dev --profile paala --timeout 120` | Phone A: voice note + text + two buttons (only if tonight is WATCH/FROST; else set the farmer's `demoNight` to `cold` in DynamoDB) | |
 | 9 | Tap **सिंचाई कर दी** | Ack message; execution in console goes to RecordNight | |
 | 10 | Run again with a new `--date`, tap **नहीं कर सकता** | Phone B gets the help alert with **मैं मदद करूँगा 🤝** | |

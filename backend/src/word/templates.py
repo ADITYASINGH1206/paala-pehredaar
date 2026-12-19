@@ -53,3 +53,8 @@ BUTTONS = {
     "evening": [("irrigated", "सिंचाई कर दी ✅"), ("cant", "नहीं कर सकता ❌")],
     "morning": [("frost_yes", "हाँ, पाला दिखा"), ("frost_no", "नहीं दिखा")],
 }
+
+BUTTONS_EN = {
+    "evening": [("irrigated", "I irrigated ✅"), ("cant", "I can't ❌")],
+    "morning": [("frost_yes", "Yes, I saw frost"), ("frost_no", "No frost")],
+}

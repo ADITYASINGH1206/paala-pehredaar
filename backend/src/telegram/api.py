@@ -12,7 +12,7 @@ from typing import Any
 import boto3
 
 from common import config
-from word.templates import BUTTONS
+from word.templates import BUTTONS, BUTTONS_EN
 
 TELEGRAM_API_BASE = "https://api.telegram.org"
 
@@ -47,9 +47,10 @@ def get_webhook_secret(ssm_client: Any = None) -> str:
     )
 
 
-def inline_keyboard(kind: str, token_id: str) -> dict[str, Any]:
+def inline_keyboard(kind: str, token_id: str, lang: str = "hi") -> dict[str, Any]:
     """Build Telegram inline_keyboard markup using short callback_data (<= 64 bytes)."""
-    buttons = BUTTONS.get(kind, BUTTONS["evening"])
+    table = BUTTONS_EN if lang == "en" else BUTTONS
+    buttons = table.get(kind, table["evening"])
     row = [{"text": label, "callback_data": f"{answer}:{token_id}"} for answer, label in buttons]
     return {"inline_keyboard": [row]}
 
@@ -78,8 +79,13 @@ class TelegramClient:
     def get_me(self) -> dict[str, Any]:
         return self._post_json("getMe", {})
 
-    def set_my_commands(self, commands: list[dict[str, str]]) -> dict[str, Any]:
-        return self._post_json("setMyCommands", {"commands": commands})
+    def set_my_commands(
+        self, commands: list[dict[str, str]], language_code: str | None = None
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"commands": commands}
+        if language_code:
+            payload["language_code"] = language_code
+        return self._post_json("setMyCommands", payload)
 
     def send_message(
         self,

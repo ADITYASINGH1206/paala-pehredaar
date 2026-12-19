@@ -265,6 +265,7 @@ def test_webhook_start_onboarding_flow(store, lambda_context, monkeypatch):
     store.put_village(
         {"villageId": "hisar", "name": "Hisar", "nameHi": "हिसार", "lat": 29.15, "lon": 75.72}
     )
+    store.put_farmer({"farmerId": "demo-gurpreet", "name": "Gurpreet", "active": True})
     tg = _FakeTelegram()
     sfn = _FakeSfn()
 
