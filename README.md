@@ -12,7 +12,8 @@ Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in 
 
 | | Link |
 |---|---|
-| Backend API (deployed on AWS) | [`/health`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/health) · [`/villages`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/villages) · [`/replay/2023-01-16`](https://irxhsdeel4.execute-api.ap-southeast-2.amazonaws.com/dev/replay/2023-01-16) |
+| Web app (Amplify Hosting, no login) | [main.dxcgs0xh6jl9c.amplifyapp.com](https://main.dxcgs0xh6jl9c.amplifyapp.com) · [Judge mode](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/judge) · [Jan 2023 Replay](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/replay) |
+| Backend API (deployed on AWS `demo`) | [`/health`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/health) · [`/villages`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/villages) · [`/replay/2023-01-16`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/replay/2023-01-16) |
 | Telegram bot | Open the bot and send `/start` (Hindi or English) |
 | Demo video | Added at submission |
 
@@ -97,9 +98,9 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Telegram bot: buttons, escalation with Cedar, morning calibration, Hindi voice replies | Built, deployed |
 | Bot commands (`/aaj`, `/invite`, `/lang`, `/madad`, `/stop`), Hindi / English choice, button onboarding, neighbour "I'll help" | Built, deployed (ap-southeast-2) |
 | Judge mode: one real run on the deployed stack from the browser | Built, deployed (ap-southeast-2) |
-| Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built (Amplify URL added at submission) |
+| Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built, deployed ([Amplify](https://main.dxcgs0xh6jl9c.amplifyapp.com)) |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
-| Amplify URL, demo video, field run | Added at submission |
+| Demo video, field run | Added at submission |
 
 Nothing in this table is claimed as working until it appears in the demo video.
 
