@@ -1,0 +1,32 @@
+# Same words as narration.txt, with ElevenLabs v3 delivery tags in [brackets].
+# The tags are not spoken. Subtitles come from narration.txt, so keep the words the same.
+
+## 01_meet
+[warm] This is Balwinder. Potato and mustard... four acres near Hisar, in Haryana. [serious, slower] In winter, one clear, still night below two degrees... can burn his crop by morning.
+
+## 02_fix
+[hopeful] The fix is cheap: a light irrigation before ten at night, because wet soil holds heat. [softly] He just has to know... that evening.
+
+## 03_why
+[frustrated] But his warning is a number on an English app, for a grid many kilometres wide. [emphatic] It doesn't speak Hindi. It doesn't know his low field. [sighs] And no one checks if he acted.
+
+## 04_guard
+[confident, upbeat] Paala Pehredaar, the frost guard, fixes that. Plain, tested code makes the frost call, and learns each village's cold spots from the farmers' own answers. [knowing] AI only finds the words.
+
+## 05_judge
+[energetic] This is live on AWS. Judge mode starts a real Step Functions run. Lambda fetches the forecast, and the rule decides: [emphatic] frost, zero point eight degrees. [brisk] Bedrock words it in Hindi behind a Guardrail, and Polly speaks it. [slower] Then the run waits for Balwinder. He taps, [softly] I can't. [confident] Cedar decides what his neighbour may see, and the night is recorded.
+
+## 06_phones
+[warm] Here it is on two real phones. Balwinder gets a Hindi voice note and two buttons. [concerned] He can't irrigate tonight. [reassuring] His neighbour gets an alert with only the village and the risk, nothing about his history. [happy] He taps, I'll help, and Balwinder is told who is coming.
+
+## 07_console
+[confident] Behind it, AWS carries the logic. This Step Functions execution waits for his reply, then moves to Escalate. [emphatic] Cedar allows the alert, and nothing more. [brisk] EventBridge Scheduler starts each run in Indian time, and CloudWatch shows the night. [proud] The whole stack is one SAM template.
+
+## 08_morning
+[curious] At seven the next morning, he's asked: did you see frost? [thoughtful] His answer moves his village's offset by half a degree, [warm] so tomorrow's warning is better.
+
+## 09_replay
+[inviting] No login needed: replay the real frost night of January sixteenth, twenty twenty-three, with the forecasts issued that day.
+
+## 10_close
+[matter-of-fact] About thirty-three paise per farmer on a frost night, [emphatic] cheap enough for every village. [serious] It's an estimate, not an official advisory. [warm, proud] Built by Aditya, Sharad and Aditya Raj, for Winter Hacks.
