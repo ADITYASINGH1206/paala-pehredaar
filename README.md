@@ -1,5 +1,10 @@
 # Paala Pehredaar · पाला पहरेदार
 
+[![AWS](https://img.shields.io/badge/AWS-ap--southeast--2-FF9900?logo=amazonwebservices&logoColor=white)](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/aws)
+[![Step Functions](https://img.shields.io/badge/AWS-Step%20Functions-FF4F8B)](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/judge)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend/src)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **A frost-night guard for potato and mustard farmers.** At 5:30 PM a farmer gets a Hindi voice note: is tonight a frost night for *his* field? If he can't irrigate, a neighbour is asked to help. At 7 AM he's asked "पाला दिखा?", and that answer teaches his village's frost threshold for the next night.
 
 Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in `ap-southeast-2` (Sydney).
