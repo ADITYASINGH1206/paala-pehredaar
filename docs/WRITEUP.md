@@ -1,6 +1,8 @@
 # Paala Pehredaar: writeup (draft)
 
-Submission text for WeMakeDevs × AWS Winter Hacks. Items marked TODO need real results before submitting. Do not publish claims that the video does not show.
+Submission text for WeMakeDevs × AWS Winter Hacks. Nothing here is claimed unless the demo video shows it.
+
+Demo video: see the link at the top of the README.
 
 ## Problem
 One clear, still winter night below about 2 °C can destroy a potato or mustard field in north India. The fix is cheap, a light irrigation before about 10 PM, because wet soil holds heat. The hard part is knowing, that same evening, whether tonight is a frost night for one particular field.
@@ -21,15 +23,23 @@ Step Functions holds one execution per farmer and waits for the reply with `wait
 Code decides, AI only words: Bedrock never makes the frost call.
 
 ## What works today
-See the build status table in the README. TODO: update on Sunday from what the video shows.
+Shown in the demo video, running on AWS in `ap-southeast-2`:
+- **Judge mode:** a real Step Functions run: forecast fetch, the frost rule (0.8 °C adjusted minimum, so frost), Bedrock wording in Hindi behind a Guardrail, the Polly voice note, a wait for the farmer, escalation, and the night recorded.
+- **Two real phones on Telegram:** the farmer gets a Hindi voice note and two buttons; after "can't", a neighbour gets an alert with only the village and the risk, and the farmer is told who is coming. Cedar allowed that alert and nothing more.
+- **AWS console:** the Step Functions execution paused on `SendAndWait` and moving to Escalate, Cedar logs, the EventBridge schedules (17:30 and 07:00 IST), and the CloudWatch dashboard.
+- **07:00 morning check:** the "पाला दिखा?" prompt, and the village offset in DynamoDB (`offsetC` −0.5 °C).
+- **Replay:** the 16–17 Jan 2023 Haryana frost night, hour by hour, with no login.
+
+Not shown, so not claimed: spoken Hindi replies (Transcribe is blocked by our account's organisation policy; farmers reply with buttons) and the KVK console signed in.
 
 ## Field run
-TODO: only if real farmers consent and it happens. State the number of farmers and nights, and that it shows the loop works, not that it reduces losses.
+No field run with real farmers happened. The loop was tested end to end by the team on two real phones through Telegram, as shown in the video. It has not been shown to reduce crop losses, and it is not an IMD advisory.
 
 ## AI coding tools used
 - Claude (Anthropic) and Gemini / Antigravity for architecture planning, backend/frontend implementation, unit tests, and documentation.
 - GitHub Copilot / CodeRabbit for automated PR checks.
-- All code was reviewed, tested (154 backend pytest tests + 13 frontend vitest tests), and deployed to AWS by the team.
+- The demo video narration was recorded by the team. The video was assembled with Claude (animation scenes drawn in code, clips composed with ffmpeg). The in-app Hindi voice notes are Amazon Polly.
+- All code was reviewed, tested (155 backend pytest tests plus frontend vitest tests), and deployed to AWS by the team.
 
 ## Credits and licences
 - Weather data by [Open-Meteo.com](https://open-meteo.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Confirmed under [Open-Meteo Terms of Use](https://open-meteo.com/en/terms): free API access (including the Historical Forecast API used for the Jan 2023 replay) is permitted for non-commercial, educational, and hackathon/research projects with visible attribution (`Weather data by Open-Meteo.com`).

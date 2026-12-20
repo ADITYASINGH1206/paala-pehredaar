@@ -14,7 +14,7 @@ Estimated unit cost for one farmer on a frost-alert night (17:30 run + voice not
 
 **Total per farmer per night:**
 - **Button reply:** **~$0.0038 (≈ ₹0.33 / night)**
-- **Voice reply (with Transcribe):** **~$0.0062 (≈ ₹0.53 / night)**
+- **Voice reply (with Transcribe, built but not demonstrated; blocked in our account):** **~$0.0062 (≈ ₹0.53 / night)**
 - **No-frost (`NONE`) night:** **~$0.0002 (≈ ₹0.02 / night)** (skips Bedrock & Polly)
 
 At ₹0.33–₹0.53 per farmer-night, protecting 1,000 farmers for an entire 30-night winter frost peak costs roughly **₹10,000–₹16,000 (~$120–$190)** — well within a $20 hackathon budget for a 5-farmer field run.

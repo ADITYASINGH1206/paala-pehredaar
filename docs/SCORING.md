@@ -33,7 +33,7 @@ Judge on KabadiConnect: "The idea of the project is not unique" (7/8).
 - [ ] Idempotent webhook (Telegram retries) and no double escalation
 
 ## Demo video — 4 / 4
-- [ ] ≤ 2:50, YouTube unlisted, opens signed out
+- [ ] under 3:00, YouTube unlisted, opens signed out
 - [ ] Real phones, real Telegram, real Hindi audio with English subtitles
 - [ ] Replay of the real Jan 2023 night
 - [ ] Shows who it's for, what it does, where AWS fits (the three things the brief asks)

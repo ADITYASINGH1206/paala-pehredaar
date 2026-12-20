@@ -101,7 +101,8 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Judge mode: one real run on the deployed stack from the browser | Built, deployed (ap-southeast-2) |
 | Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built, deployed ([Amplify](https://main.dxcgs0xh6jl9c.amplifyapp.com)) |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
-| Demo video, field run | Added at submission |
+| Demo video | Link at the top of this README |
+| Field run with real farmers | Not done. Tested by the team on two real phones, as shown in the video |
 
 Nothing in this table is claimed as working until it appears in the demo video.
 
@@ -155,7 +156,7 @@ Claude was used for planning, code and docs in this repo, and its commits carry 
 | [docs/SCORING.md](docs/SCORING.md) | Checklist to score top on every judging criterion |
 | [docs/ISSUES.md](docs/ISSUES.md) | All 20 issues and owners |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | Input and output of every state machine step |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 2:50 video script and shot list |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | video script and shot list |
 | [docs/LIMITS.md](docs/LIMITS.md) | Honest limits, risks and fallbacks |
 | [docs/COST.md](docs/COST.md) | Cost per farmer per night |
 | [docs/WRITEUP.md](docs/WRITEUP.md) | Submission writeup draft |
