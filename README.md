@@ -4,6 +4,14 @@
 
 Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in `ap-southeast-2` (Sydney).
 
+[![Watch the 3-minute demo](https://img.youtube.com/vi/6VoAYXVVOAU/maxresdefault.jpg)](https://youtu.be/6VoAYXVVOAU)
+
+**[▶ Demo video (2:57)](https://youtu.be/6VoAYXVVOAU)** · **[Live web app](https://main.dxcgs0xh6jl9c.amplifyapp.com)** · **[Judge mode](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/judge)** · **[Writeup](docs/WRITEUP.md)** · [MIT license](LICENSE)
+
+![AWS](https://img.shields.io/badge/AWS-ap--southeast--2-FF9900) ![Step Functions](https://img.shields.io/badge/Step%20Functions-waitForTaskToken-8C4FFF) ![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![License](https://img.shields.io/badge/license-MIT-green)
+
+**Contents:** [Live](#live) · [Try it](#try-it-in-two-minutes) · [How it is built](#how-it-is-built) · [What it does](#what-it-does) · [Architecture](#architecture) · [AWS services](#aws-services) · [Build status](#build-status) · [Telegram bot](#telegram-bot) · [Judge mode](#judge-mode) · [Honest limits](#honest-limits) · [Run it yourself](#run-it-yourself) · [Docs](#docs) · [Team](#team)
+
 ![Paala Pehredaar homepage](docs/img/landing-hero.png)
 
 > **The hard part:** deciding whether tonight is a frost night for one field when the forecast grid is kilometres wide and low-lying fields run colder, then learning each village's correction from the farmers' 7 AM answers.
@@ -15,7 +23,7 @@ Built for **WeMakeDevs × AWS Winter Hacks** (17–20 Dec 2026). Runs on AWS in 
 | Web app (Amplify Hosting, no login) | [main.dxcgs0xh6jl9c.amplifyapp.com](https://main.dxcgs0xh6jl9c.amplifyapp.com) · [Judge mode](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/judge) · [Jan 2023 Replay](https://main.dxcgs0xh6jl9c.amplifyapp.com/app/replay) |
 | Backend API (deployed on AWS `demo`) | [`/health`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/health) · [`/villages`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/villages) · [`/replay/2023-01-16`](https://et8hyao87k.execute-api.ap-southeast-2.amazonaws.com/demo/replay/2023-01-16) |
 | Telegram bot | Open the bot and send `/start` (Hindi or English) |
-| Demo video | Added at submission |
+| Demo video (2:57, YouTube) | [youtu.be/6VoAYXVVOAU](https://youtu.be/6VoAYXVVOAU) |
 
 The API links above are public and need no login. The web app is the same repo's `frontend/` on Amplify Hosting.
 
@@ -101,7 +109,7 @@ Cost per farmer per night is about ₹0.33 with a button reply ([docs/COST.md](d
 | Judge mode: one real run on the deployed stack from the browser | Built, deployed (ap-southeast-2) |
 | Web app: homepage with scroll-through-the-night, tonight map, farmer phone, replay, KVK console, AWS page | Built, deployed ([Amplify](https://main.dxcgs0xh6jl9c.amplifyapp.com)) |
 | Read API (`/villages`, `/escalations`), Cognito, Amazon Location | Built, deployed |
-| Demo video | Link at the top of this README |
+| Demo video | [Published on YouTube](https://youtu.be/6VoAYXVVOAU) |
 | Field run with real farmers | Not done. Tested by the team on two real phones, as shown in the video |
 
 Nothing in this table is claimed as working until it appears in the demo video.
@@ -173,6 +181,9 @@ docs/         plan and design docs
 
 ## Team
 Aditya Kumar Singh ([@ADITYASINGH1206](https://github.com/ADITYASINGH1206)) · Sharad Polackal Sunil ([@sharadpolackalsunil](https://github.com/sharadpolackalsunil)) · Aditya Raj Gupta ([@AdityaRaj1304](https://github.com/AdityaRaj1304))
+
+## License
+MIT. See [LICENSE](LICENSE).
 
 ## Data credits
 Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).

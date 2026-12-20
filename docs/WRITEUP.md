@@ -2,7 +2,7 @@
 
 Submission text for WeMakeDevs × AWS Winter Hacks. Nothing here is claimed unless the demo video shows it.
 
-Demo video: see the link at the top of the README.
+Demo video (2:57): https://youtu.be/6VoAYXVVOAU
 
 ## Problem
 One clear, still winter night below about 2 °C can destroy a potato or mustard field in north India. The fix is cheap, a light irrigation before about 10 PM, because wet soil holds heat. The hard part is knowing, that same evening, whether tonight is a frost night for one particular field.
