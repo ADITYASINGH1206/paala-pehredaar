@@ -18,7 +18,7 @@ flowchart LR
   end
   T <-->|voice note, buttons| TG["Telegram"]
   TG --> API["API Gateway HTTP API<br/>webhook"]
-  API --> WH["Lambda webhook<br/>Transcribe hi-IN for voice replies"]
+  API --> WH["Lambda webhook<br/>buttons; Transcribe hi-IN for voice replies is built but blocked in our account"]
   WH -->|SendTaskSuccess| T
   WH --> DDB[("DynamoDB<br/>farmers · nights · replies · villages")]
   L --> DDB
@@ -40,7 +40,7 @@ flowchart LR
 | Lambda (Python 3.12, arm64) | Fetch, rule, calibration, fan-out, webhook, escalation | No compute |
 | Amazon Bedrock (Nova Lite) + Guardrail | Rewords the decided advice in simple Hindi; any number not in the facts → template text | Plain template only |
 | Amazon Polly (`hi-IN`, Kajal neural) | Hindi voice note for farmers who don't read | Text only |
-| Amazon Transcribe (`hi-IN`) | Farmer's voice reply → intent | Buttons only |
+| Amazon Transcribe (`hi-IN`) | Farmer's voice reply → intent. Built, but an organisation policy blocks it in our account, so it is not demonstrated | Buttons only (the path we use) |
 | Cedar (AWS open source) | Who may see what: a neighbour sees tonight's alert and the village, never history or exact location | Escalation leaks data |
 | Amazon Cognito | Sign-in for KVK volunteers' console | No safe volunteer access |
 | API Gateway (HTTP API) | Telegram webhook (secret header checked) and read API for the web app | No way in |

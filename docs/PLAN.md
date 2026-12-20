@@ -1,3 +1,5 @@
+> Original plan from 17 Dec. For what was actually built and shown, see the README build status and docs/WRITEUP.md.
+
 # Paala Pehredaar (पाला पहरेदार) — build plan
 
 **Frost-night guard for potato and mustard farmers.** At 5:30 PM a farmer gets a Hindi voice note on Telegram saying whether tonight is a frost night for *his* field. If he can't irrigate, or doesn't answer, a neighbour or KVK volunteer is asked to help. At 7 AM he's asked "पाला दिखा?" (frost seen?), and that answer corrects his village's frost threshold for the next night.

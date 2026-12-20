@@ -1,10 +1,10 @@
 # Submission checklist (issue #8)
 
-Deadline: submit by 22:00 IST Sunday 20 Dec, not 23:59.
+Deadline: the form closes at midnight IST on Sunday 20 Dec. Aim to submit by 22:00 IST.
 
 ## Needs real results (cannot be written ahead)
 - [ ] Deploy with `make deploy` and check `make health`
-- [ ] Demo video, at most 2:50, shot per docs/DEMO_SCRIPT.md, English subtitles, at least 25 s in the AWS console
+- [ ] Demo video, under 3:00, shot per docs/DEMO_SCRIPT.md, English subtitles, at least 25 s in the AWS console
 - [ ] Upload to YouTube as unlisted; open it in a signed-out window
 - [ ] Add live URL and video link to the top of the README
 - [ ] Fill the TODOs in docs/WRITEUP.md; remove any claim the video does not show

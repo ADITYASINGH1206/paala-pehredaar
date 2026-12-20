@@ -68,7 +68,7 @@ Created by the SAM template: a map (`paala-map`, style `VectorEsriNavigation` or
 ## 9. Cognito
 Created by SAM: user pool `paala-volunteers`, app client without secret, groups `volunteer` and `admin`. Create demo users:
 ```bash
-aws cognito-idp admin-create-user --profile paala --user-pool-id <UserPoolId> --username kvk-hisar --temporary-password 'Temp#2026x'
+aws cognito-idp admin-create-user --profile paala --user-pool-id <UserPoolId> --username kvk-hisar --temporary-password '<temporary-password>'
 ```
 
 ## 10. Amplify Hosting (web app)
